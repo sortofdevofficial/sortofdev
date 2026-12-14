@@ -24,7 +24,7 @@
     toastEl.textContent = m;
     toastEl.classList.add('show');
     clearTimeout(toast._t);
-    toast._t = setTimeout(() => toastEl.classList.remove('show'), 1400);
+    toast._t = setTimeout(() => toastEl.classList.remove('show'), 1300);
   }
 
   function move(x, y, tag) {
@@ -37,20 +37,28 @@
     move(x, y, tag);
     await wait(pause);
     cur.classList.add('snap');
-    await wait(140);
+    await wait(120);
     cur.classList.remove('snap');
   }
 
+  async function traceRect(r, tag, stepMs) {
+    const pts = [[r.left, r.top], [r.right, r.top], [r.right, r.bottom], [r.left, r.bottom]];
+    for (const [x, y] of pts) {
+      move(x, y, tag);
+      await wait(stepMs);
+    }
+  }
+
   async function buildAll(id, ms = 10000) {
-    const step = Math.max(240, Math.floor(ms / Math.max(1, parts.length)));
+    const step = Math.max(180, Math.floor(ms / Math.max(1, parts.length)));
     for (const el of parts) {
       if (id !== token) return;
       const r = el.getBoundingClientRect();
-      move(Math.min(innerWidth - 60, Math.max(20, r.left + 32)), Math.min(innerHeight - 50, Math.max(20, r.top + 14)), el.dataset.t || '⚡');
+      await traceRect(r, el.dataset.t || 'build', Math.max(45, Math.floor(step / 5)));
+      if (id !== token) return;
       el.classList.add('done');
-      await wait(step);
     }
-    if (id === token) { await wait(200); cur.style.opacity = '0'; }
+    if (id === token) { await wait(160); cur.style.opacity = '0'; }
   }
 
   function renderGiveaways(gw) {
@@ -61,9 +69,9 @@
     $('gwLbl').textContent = `${all.length} shown`;
     $('gwList').innerHTML = all.length ? all.map(g => `
       <div class="row">
-        <div class="txt"><strong>🎁 ${esc(g.prize || 'Giveaway')}</strong><small>🏆 ${Number(g.winners || 1)} winner(s) • ⏰ ${esc(g.endsAt ? when(g.endsAt) : 'active')}</small></div>
-        <span class="tag">${g.live ? '🟢 LIVE' : '📜 ENDED'}</span>
-      </div>`).join('') : '<div class="empty">✨ No giveaways right now.</div>';
+        <div class="txt"><strong>${esc(g.prize || 'Giveaway')}</strong><small>${Number(g.winners || 1)} winner(s) • ends ${esc(g.endsAt ? when(g.endsAt) : 'active')}</small></div>
+        <span class="tag${g.live ? ' live' : ''}">${g.live ? 'LIVE' : 'ENDED'}</span>
+      </div>`).join('') : '<div class="empty">No giveaways right now.</div>';
   }
 
   function renderMembers(d) {
@@ -72,16 +80,16 @@
     $('memLbl').textContent = `${rec.length} shown`;
     $('memList').innerHTML = rec.length ? rec.map(m => {
       const v = vc.find(x => x.id === m.id);
-      const tag = v ? `🎙️ VC${v.muted ? ' • 🔇' : ' • 🔊'}${v.deafened ? ' • 🔕' : ''}` : `✨ ${esc(m.status || 'member')}`;
+      const tag = v ? `VC${v.muted ? ' / MUTE' : ' / UNMUTE'}${v.deafened ? ' / DEAF' : ''}` : esc(m.status || 'member');
       return `
         <div class="row">
           <div class="left">
             <img class="ava" src="${esc(m.avatar || ICON)}" alt="" onerror="this.src='${ICON}'" />
-            <div class="txt"><strong>${esc(m.username || 'Member')}</strong><small>🕒 joined ${esc(when(m.joinedAt))}</small></div>
+            <div class="txt"><strong>${esc(m.username || 'Member')}</strong><small>joined ${esc(when(m.joinedAt))}</small></div>
           </div>
           <span class="tag">${tag}</span>
         </div>`;
-    }).join('') : '<div class="empty">⏳ Waiting for member data...</div>';
+    }).join('') : '<div class="empty">Waiting for member data...</div>';
   }
 
   async function sync() {
@@ -117,15 +125,15 @@
     if (d) {
       $('dot').classList.remove('off');
       $('state').textContent = d.online === false ? 'IDLE' : 'LIVE';
-      $('metaLine').textContent = `${d.botUsername ? `🤖 ${d.botUsername} • ` : ''}🕒 Updated ${new Date().toLocaleTimeString()}`;
-      $('gSub').textContent = `👥 ${mem} members • 🎙️ ${vc} voice • 🔇 ${mute} mute • 🔊 ${unmute} unmute • 🔕 ${deaf} deaf • 💬 ${msg} msgs`;
-      $('footNote').textContent = '🟢 Live telemetry connected';
+      $('metaLine').textContent = `${d.botUsername ? `${d.botUsername} • ` : ''}Updated ${new Date().toLocaleTimeString()}`;
+      $('gSub').textContent = `${mem} members • ${vc} voice • ${mute} mute • ${unmute} unmute • ${deaf} deaf • ${msg} msgs`;
+      $('footNote').textContent = 'Live telemetry connected';
     } else {
       $('dot').classList.add('off');
       $('state').textContent = 'OFFLINE';
-      $('metaLine').textContent = '⚠️ Waiting for upstream telemetry';
-      $('gSub').textContent = '📡 Live telemetry will appear as soon as the bot responds.';
-      $('footNote').textContent = '🔴 Waiting for telemetry connection';
+      $('metaLine').textContent = 'Waiting for upstream telemetry';
+      $('gSub').textContent = 'Live telemetry will appear as soon as the bot responds.';
+      $('footNote').textContent = 'Waiting for telemetry connection';
     }
 
     renderGiveaways(d?.giveaways);
@@ -139,19 +147,19 @@
     goBtn.classList.remove('ready');
     parts.forEach(e => e.classList.remove('done'));
     const r = wire.getBoundingClientRect();
-    await tap(r.left, r.top, '↖ tl', 420);
-    await tap(r.right, r.top, '↗ tr', 420);
-    await tap(r.right, r.bottom, '↘ br', 420);
-    await tap(r.left, r.bottom, '↙ bl', 420);
+    await tap(r.left, r.top, 'tl', 420);
+    await tap(r.right, r.top, 'tr', 420);
+    await tap(r.right, r.bottom, 'br', 420);
+    await tap(r.left, r.bottom, 'bl', 420);
     if (id !== token) return;
     goBtn.classList.add('ready');
-    move(r.left + r.width / 2, r.top + r.height / 2, '⚡ building');
+    move(r.left + r.width / 2, r.top + r.height / 2, 'building');
     scan.classList.remove('on'); void scan.offsetWidth; scan.classList.add('on');
-    await wait(1150);
+    await wait(1100);
     if (id !== token) return;
     goBtn.disabled = false;
-    move(r.left + r.width / 2, r.top + r.height / 2, '✨ enter');
-    await wait(300);
+    move(r.left + r.width / 2, r.top + r.height / 2, 'enter');
+    await wait(250);
     if (id === token) cur.style.opacity = '0';
   }
 
@@ -166,15 +174,15 @@
   replayBtn.addEventListener('click', async () => {
     const id = ++token;
     parts.forEach(e => e.classList.remove('done'));
-    toast('✨ Building site (~10s)');
+    toast('Building site (~10s)');
     await buildAll(id, 10000);
   });
 
-  syncBtn.addEventListener('click', () => { sync(); toast('🔄 Syncing live stats'); });
+  syncBtn.addEventListener('click', () => { sync(); toast('Syncing live stats'); });
 
   setInterval(() => {
-    $('sUp').textContent = `🌐 ${dur(Date.now() - t0)}`;
-    $('bUp').textContent = `🤖 ${botStart ? dur(Date.now() - botStart) : '00d 00h 00m 00s'}`;
+    $('sUp').textContent = `SITE ${dur(Date.now() - t0)}`;
+    $('bUp').textContent = `BOT ${botStart ? dur(Date.now() - botStart) : '00d 00h 00m 00s'}`;
   }, 1000);
 
   setInterval(sync, 20000);
