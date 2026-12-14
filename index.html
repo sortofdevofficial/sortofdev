@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>sortofdev — Discord Systems & Web Automation</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            zinc: {
+              950: '#09090b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base dark aesthetic & architectural blueprint grid */
+    body {
+      background-color: #09090b;
+      color: #fafafa;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .bg-grid {
+      background-size: 32px 32px;
+      background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+    }
+
+    /* Animated Custom Builder Cursor */
+    #builder-cursor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 70;
+      pointer-events: none;
+      will-change: transform, opacity;
+      transition: opacity 0.45s ease;
+    }
+
+    /* Blueprint Wireframe Overlay */
+    .blueprint-box {
+      position: relative;
+    }
+
+    .wireframe-layer {
+      position: absolute;
+      inset: -3px;
+      border-radius: inherit;
+      border: 1px dashed rgba(255, 255, 255, 0.45);
+      background: rgba(255, 255, 255, 0.015);
+      opacity: 0;
+      transform: scale(0.97);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 20;
+    }
+
+    .wireframe-layer.active {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .wireframe-layer.fade-out {
+      opacity: 0;
+      transition: opacity 0.45s ease;
+    }
+
+    /* Corner Anchor Nodes */
+    .anchor-dot {
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      background: #fafafa;
+      border: 1px solid #09090b;
+      border-radius: 1px;
+    }
+    .anchor-tl { top: -3px; left: -3px; }
+    .anchor-tr { top: -3px; right: -3px; }
+    .anchor-bl { bottom: -3px; left: -3px; }
+    .anchor-br { bottom: -3px; right: -3px; }
+
+    /* Dimension Tag Badge on Wireframe */
+    .dim-tag {
+      position: absolute;
+      top: -22px;
+      right: 0;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: #18181b;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #a1a1aa;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Materialized Element States */
+    .build-surface {
+      opacity: 0;
+      transform: translateY(8px) scale(0.985);
+      transition: 
+        opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+        border-color 0.25s ease,
+        background-color 0.25s ease,
+        box-shadow 0.25s ease;
+    }
+
+    .build-surface.built {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Welcome Button Specific Styling */
+    #welcome-btn {
+      transition: 
+        opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+        box-shadow 0.3s ease,
+        background-color 0.2s ease;
+    }
+
+    #welcome-btn.cursor-click {
+      transform: scale(0.93) !important;
+      box-shadow: 0 0 36px rgba(255, 255, 255, 0.28);
+    }
+
+    #welcome-btn.activated {
+      background-color: #18181b;
+      color: #fafafa;
+      border-color: rgba(255, 255, 255, 0.16);
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.08);
+    }
+
+    /* Bento Card Hover Tilt & Glow */
+    .bento-card {
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .bento-card:hover {
+      border-color: rgba(255, 255, 255, 0.22);
+      background-color: rgba(24, 24, 27, 0.72);
+      box-shadow: 0 12px 32px -10px rgba(0, 0, 0, 0.7), 0 0 24px rgba(255, 255, 255, 0.03);
+    }
+
+    /* Particle Sparks */
+    .spark-particle {
+      position: fixed;
+      width: 4px;
+      height: 4px;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 65;
+      will-change: transform, opacity;
+    }
+
+    /* Typewriter Blinking Caret */
+    .typing-caret::after {
+      content: '▋';
+      margin-left: 2px;
+      color: #34d399;
+      animation: caretBlink 0.75s infinite;
+    }
+
+    @keyframes caretBlink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    /* Toast Notification */
+    #toast {
+      transform: translateY(16px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    #toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="bg-zinc-950 text-zinc-100 bg-grid min-h-screen flex flex-col justify-between selection:bg-white selection:text-zinc-950">
+
+  <!-- Animated Custom Builder Cursor -->
+  <div id="builder-cursor" aria-hidden="true" style="opacity: 0;">
+    <div class="relative flex items-start">
+      <svg id="cursor-arrow" class="w-6 h-6 text-white drop-shadow-[0_4px_14px_rgba(255,255,255,0.28)] transition-transform duration-150" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M5.5 3.21V20.8c0 .45.54.67.85.35l4.86-4.86a.5.5 0 0 1 .35-.15h6.87c.45 0 .67-.53.35-.85L6.35 2.86a.5.5 0 0 0-.85.35Z" stroke="#09090b" stroke-width="1.5" />
+      </svg>
+      <div class="ml-1.5 mt-4 flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-zinc-900/95 border border-zinc-700/90 shadow-2xl backdrop-blur-md">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span class="font-mono text-[11px] font-medium tracking-tight text-zinc-100">sortofdev</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Minimal Top Bar -->
+  <header class="w-full max-w-4xl mx-auto px-5 sm:px-8 pt-6 flex items-center justify-between">
+    <div class="flex items-center gap-2 font-mono text-xs text-zinc-500">
+      <span id="telemetry-dot" class="w-1.5 h-1.5 rounded-full bg-zinc-600"></span>
+      <span id="telemetry-text">canvas ready</span>
+    </div>
+
+    <button
+      id="replay-btn"
+      type="button"
+      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono text-zinc-400 hover:text-white bg-zinc-900/70 hover:bg-zinc-900 border border-zinc-800/90 hover:border-zinc-700 transition-all cursor-pointer"
+    >
+      <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3.5 10a6.5 6.5 0 1 1 1.9 4.6M3.5 15v-4h4" />
+      </svg>
+      <span>Replay Build</span>
+    </button>
+  </header>
+
+  <!-- Main Minimal Showcase Stage -->
+  <main class="w-full max-w-4xl mx-auto px-5 sm:px-8 py-8 sm:py-12 flex-1 flex flex-col items-center justify-center">
+
+    <!-- STAGE 2: Identity Header & Live Status Pill -->
+    <section class="w-full flex flex-col items-center text-center mb-8 sm:mb-10">
+      <!-- Live Status Badge -->
+      <div id="wrap-badge" class="blueprint-box rounded-full mb-5">
+        <div id="wire-badge" class="wireframe-layer">
+          <span class="anchor-dot anchor-tl"></span>
+          <span class="anchor-dot anchor-tr"></span>
+          <span class="anchor-dot anchor-bl"></span>
+          <span class="anchor-dot anchor-br"></span>
+          <span class="dim-tag">186px × 32px</span>
+        </div>
+        <div id="el-badge" class="build-surface inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-zinc-900/90 border border-zinc-800">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+          </span>
+          <span class="font-mono text-xs text-zinc-200">sortofdev</span>
+          <span class="font-mono text-[11px] text-zinc-500">— online</span>
+        </div>
+      </div>
+
+      <!-- Bold Minimal Headline & Tagline -->
+      <div id="wrap-hero" class="blueprint-box rounded-2xl px-6 py-3">
+        <div id="wire-hero" class="wireframe-layer">
+          <span class="anchor-dot anchor-tl"></span>
+          <span class="anchor-dot anchor-tr"></span>
+          <span class="anchor-dot anchor-bl"></span>
+          <span class="anchor-dot anchor-br"></span>
+          <span class="dim-tag">420px × 104px</span>
+        </div>
+        <div id="el-hero" class="build-surface">
+          <h1 id="hero-title" class="text-4xl sm:text-6xl font-semibold tracking-tight text-white min-h-[1.15em]">
+            sortofdev
+          </h1>
+          <p id="hero-tagline" class="mt-2 font-mono text-xs sm:text-sm text-zinc-400 tracking-wide min-h-[1.4em]">
+            Discord Systems &amp; Web Automation
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 1: Centerpiece Welcome Button -->
+    <section class="mb-10 sm:mb-12 flex justify-center">
+      <div id="wrap-welcome" class="blueprint-box rounded-2xl w-[220px] h-[56px]">
+        <div id="wire-welcome" class="wireframe-layer">
+          <span class="anchor-dot anchor-tl"></span>
+          <span class="anchor-dot anchor-tr"></span>
+          <span class="anchor-dot anchor-bl"></span>
+          <span class="anchor-dot anchor-br"></span>
+          <span class="dim-tag">220px × 56px</span>
+        </div>
+
+        <button
+          id="welcome-btn"
+          type="button"
+          class="build-surface w-full h-full rounded-2xl bg-zinc-100 hover:bg-white text-zinc-950 border border-transparent font-medium text-sm sm:text-base tracking-tight flex items-center justify-center gap-2 shadow-lg cursor-pointer"
+        >
+          <span id="welcome-label">Welcome</span>
+          <svg id="welcome-icon" class="w-4 h-4 transition-transform duration-200" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 10h11m0 0-4-4m4 4-4 4" />
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- STAGE 3: 3 Sleek Minimal Bento Project Cards -->
+    <section class="w-full grid grid-cols-1 md:grid-cols-3 gap-4">
+      <!-- Card 1 -->
+      <div id="wrap-card-1" class="blueprint-box rounded-2xl">
+        <div id="wire-card-1" class="wireframe-layer">
+          <span class="anchor-dot anchor-tl"></span>
+          <span class="anchor-dot anchor-tr"></span>
+          <span class="anchor-dot anchor-bl"></span>
+          <span class="anchor-dot anchor-br"></span>
+          <span class="dim-tag">276px × 188px</span>
+        </div>
+        <article
+          id="el-card-1"
+          class="build-surface bento-card h-full rounded-2xl bg-zinc-900/45 border border-zinc-800/85 p-5 flex flex-col justify-between"
+        >
+          <div>
+            <div class="flex items-center justify-between mb-3.5">
+              <span class="font-mono text-[11px] text-zinc-500">01</span>
+              <span class="px-2 py-0.5 rounded-md bg-zinc-950 border border-zinc-800 font-mono text-[10px] text-zinc-400">
+                discord.js v14
+              </span>
+            </div>
+            <h2 class="text-sm sm:text-base font-medium text-zinc-100">
+              Server Renovation Engine
+            </h2>
+            <p class="mt-2 text-xs sm:text-[13px] text-zinc-400 leading-relaxed">
+              Automated category architecture, role overwrites &amp; instant channel purging.
+            </p>
+          </div>
+          <div class="mt-5 pt-3.5 border-t border-zinc-800/60 flex items-center gap-2 font-mono text-[10px] text-zinc-500">
+            <span>Node.js</span>
+            <span>•</span>
+            <span>Permissions</span>
+            <span>•</span>
+            <span>Clone Purge</span>
+          </div>
+        </article>
+      </div>
+
+      <!-- Card 2 -->
+      <div id="wrap-card-2" class="blueprint-box rounded-2xl">
+        <div id="wire-card-2" class="wireframe-layer">
+          <span class="anchor-dot anchor-tl"></span>
+          <span class="anchor-dot anchor-tr"></span>
+          <span class="anchor-dot anchor-bl"></span>
+          <span class="anchor-dot anchor-br"></span>
+          <span class="dim-tag">276px × 188px</span>
+        </div>
+        <article
+          id="el-card-2"
+          class="build-surface bento-card h-full rounded-2xl bg-zinc-900/45 border border-zinc-800/85 p-5 flex flex-col justify-between"
+        >
+          <div>
+            <div class="flex items-center justify-between mb-3.5">
+              <span class="font-mono text-[11px] text-zinc-500">02</span>
+              <span class="px-2 py-0.5 rounded-md bg-zinc-950 border border-zinc-800 font-mono text-[10px] text-zinc-400">
+                Interactions
+              </span>
+            </div>
+            <h2 class="text-sm sm:text-base font-medium text-zinc-100">
+              Vouch &amp; Ticket Suite
+            </h2>
+            <p class="mt-2 text-xs sm:text-[13px] text-zinc-400 leading-relaxed">
+              Slash commands, modal workflows &amp; automated transcript logs.
+            </p>
+          </div>
+          <div class="mt-5 pt-3.5 border-t border-zinc-800/60 flex items-center gap-2 font-mono text-[10px] text-zinc-500">
+            <span>Modals</span>
+            <span>•</span>
+            <span>Embeds</span>
+            <span>•</span>
+            <span>Transcripts</span>
+          </div>
+        </article>
+      </div>
+
+      <!-- Card 3 -->
+      <div id="wrap-card-3" class="blueprint-box rounded-2xl">
+        <div id="wire-card-3" class="wireframe-layer">
+          <span class="anchor-dot anchor-tl"></span>
+          <span class="anchor-dot anchor-tr"></span>
+          <span class="anchor-dot anchor-bl"></span>
+          <span class="anchor-dot anchor-br"></span>
+          <span class="dim-tag">276px × 188px</span>
+        </div>
+        <article
+          id="el-card-3"
+          class="build-surface bento-card h-full rounded-2xl bg-zinc-900/45 border border-zinc-800/85 p-5 flex flex-col justify-between"
+        >
+          <div>
+            <div class="flex items-center justify-between mb-3.5">
+              <span class="font-mono text-[11px] text-zinc-500">03</span>
+              <span class="px-2 py-0.5 rounded-md bg-zinc-950 border border-zinc-800 font-mono text-[10px] text-zinc-400">
+                Webhooks
+              </span>
+            </div>
+            <h2 class="text-sm sm:text-base font-medium text-zinc-100">
+              Live Webhook Bridge
+            </h2>
+            <p class="mt-2 text-xs sm:text-[13px] text-zinc-400 leading-relaxed">
+              Secure environment-driven Discord integrations.
+            </p>
+          </div>
+          <div class="mt-5 pt-3.5 border-t border-zinc-800/60 flex items-center gap-2 font-mono text-[10px] text-zinc-500">
+            <span>REST API</span>
+            <span>•</span>
+            <span>ENV Secrets</span>
+            <span>•</span>
+            <span>Pipelines</span>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- STAGE 4: Minimal Footer Dock -->
+  <footer class="w-full max-w-4xl mx-auto px-5 sm:px-8 pb-7 pt-2 flex flex-col items-center justify-center gap-3">
+    <div id="wrap-dock" class="blueprint-box rounded-full">
+      <div id="wire-dock" class="wireframe-layer">
+        <span class="anchor-dot anchor-tl"></span>
+        <span class="anchor-dot anchor-tr"></span>
+        <span class="anchor-dot anchor-bl"></span>
+        <span class="anchor-dot anchor-br"></span>
+        <span class="dim-tag">168px × 40px</span>
+      </div>
+      <div id="el-dock" class="build-surface flex items-center gap-1.5 p-1 rounded-full bg-zinc-900/90 border border-zinc-800/90 shadow-xl backdrop-blur-md">
+        <button
+          id="copy-discord-btn"
+          type="button"
+          class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-zinc-100 hover:bg-white text-zinc-950 font-mono text-xs font-medium transition-colors cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5 text-indigo-600" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028ZM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418Zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418Z"/>
+          </svg>
+          <span>Copy Discord</span>
+        </button>
+      </div>
+    </div>
+    <span class="font-mono text-[11px] text-zinc-600">© 2026 sortofdev</span>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div
+    id="toast"
+    role="status"
+    class="fixed bottom-5 right-5 z-50 flex items-center gap-2 px-4 py-2.5 rounded-xl bg-zinc-900 border border-zinc-700/90 text-xs font-mono text-zinc-100 shadow-2xl"
+  >
+    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toast-message">Copied Discord: sortofdev</span>
+  </div>
+
+  <script>
+    const builderCursor = document.getElementById('builder-cursor');
+    const cursorArrow = document.getElementById('cursor-arrow');
+    const telemetryDot = document.getElementById('telemetry-dot');
+    const telemetryText = document.getElementById('telemetry-text');
+    const replayBtn = document.getElementById('replay-btn');
+    const welcomeBtn = document.getElementById('welcome-btn');
+    const welcomeLabel = document.getElementById('welcome-label');
+    const heroTitle = document.getElementById('hero-title');
+    const heroTagline = document.getElementById('hero-tagline');
+    const copyDiscordBtn = document.getElementById('copy-discord-btn');
+
+    let runToken = 0;
+    let cursorX = 80;
+    let cursorY = 80;
+    let isSequenceRunning = false;
+    let waitingForManualWelcomeClick = false;
+    let manualWelcomeResolver = null;
+
+    // Cubic-bezier easeInOut
+    function easeInOutCubic(t) {
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    function setTelemetry(text, colorClass = 'bg-emerald-400') {
+      telemetryText.textContent = text;
+      telemetryDot.className = `w-1.5 h-1.5 rounded-full ${colorClass}`;
+    }
+
+    // Spawn particle sparks at cursor snap/click points
+    function spawnSparks(x, y, count = 10, accent = false) {
+      const colors = accent
+        ? ['#34d399', '#fafafa', '#a7f3d0', '#818cf8']
+        : ['#fafafa', '#a1a1aa', '#34d399'];
+
+      for (let i = 0; i < count; i++) {
+        const spark = document.createElement('span');
+        spark.className = 'spark-particle';
+        spark.style.left = `${x}px`;
+        spark.style.top = `${y}px`;
+        spark.style.backgroundColor = colors[i % colors.length];
+        document.body.appendChild(spark);
+
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const velocity = 24 + Math.random() * 34;
+        const dx = Math.cos(angle) * velocity;
+        const dy = Math.sin(angle) * velocity;
+
+        spark.animate(
+          [
+            { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 },
+            { transform: `translate3d(${dx}px, ${dy}px, 0) scale(0.1)`, opacity: 0 }
+          ],
+          {
+            duration: 420 + Math.random() * 180,
+            easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+            fill: 'forwards'
+          }
+        ).onfinish = () => spark.remove();
+      }
+    }
+
+    // Smooth cursor glide helper
+    function moveCursorTo(targetX, targetY, duration, token) {
+      return new Promise((resolve) => {
+        const startX = cursorX;
+        const startY = cursorY;
+        const startTime = performance.now();
+
+        function step(now) {
+          if (token !== runToken) return resolve(false);
+          const progress = Math.min((now - startTime) / duration, 1);
+          const eased = easeInOutCubic(progress);
+          cursorX = startX + (targetX - startX) * eased;
+          cursorY = startY + (targetY - startY) * eased;
+          builderCursor.style.transform = `translate3d(${cursorX}px, ${cursorY}px, 0)`;
+
+          if (progress < 1) {
+            requestAnimationFrame(step);
+          } else {
+            resolve(true);
+          }
+        }
+        requestAnimationFrame(step);
+      });
+    }
+
+    function wait(ms, token) {
+      return new Promise((resolve) => {
+        setTimeout(() => resolve(token === runToken), ms);
+      });
+    }
+
+    // Typewriter animation for headline/tagline
+    async function typeText(el, fullText, speedMs, token) {
+      el.textContent = '';
+      el.classList.add('typing-caret');
+      for (let i = 1; i <= fullText.length; i++) {
+        if (token !== runToken) return false;
+        el.textContent = fullText.slice(0, i);
+        await wait(speedMs, token);
+      }
+      el.classList.remove('typing-caret');
+      return true;
+    }
+
+    // Construct a single component: trace corners -> show wireframe + px label -> materialize solid element
+    async function constructComponent(wrapId, wireId, elId, labelText, token, opts = {}) {
+      const wrap = document.getElementById(wrapId);
+      const wire = document.getElementById(wireId);
+      const el = document.getElementById(elId);
+      if (!wrap || !wire || !el) return false;
+
+      const rect = wrap.getBoundingClientRect();
+      const dimTag = wire.querySelector('.dim-tag');
+      if (dimTag) {
+        dimTag.textContent = `${Math.round(rect.width)}px × ${Math.round(rect.height)}px`;
+      }
+
+      setTelemetry(labelText, 'bg-amber-400 animate-pulse');
+
+      // Glide to top-left corner and snap
+      if (!(await moveCursorTo(rect.left + 2, rect.top + 2, opts.moveMs || 380, token))) return false;
+      spawnSparks(rect.left + 2, rect.top + 2, 7, false);
+
+      // Reveal wireframe bounding box & corner nodes
+      wire.classList.remove('fade-out');
+      wire.classList.add('active');
+
+      // Trace diagonally to bottom-right corner
+      if (!(await moveCursorTo(rect.right - 2, rect.bottom - 2, opts.traceMs || 340, token))) return false;
+      spawnSparks(rect.right - 2, rect.bottom - 2, 9, true);
+
+      // Snap solid element into view
+      el.classList.add('built');
+      await wait(120, token);
+      wire.classList.add('fade-out');
+
+      return true;
+    }
+
+    function resetAllElements() {
+      const surfaces = document.querySelectorAll('.build-surface');
+      const wires = document.querySelectorAll('.wireframe-layer');
+
+      surfaces.forEach((s) => s.classList.remove('built'));
+      wires.forEach((w) => {
+        w.classList.remove('active', 'fade-out');
+      });
+
+      welcomeBtn.classList.remove('cursor-click', 'activated');
+      welcomeLabel.textContent = 'Welcome';
+      heroTitle.textContent = 'sortofdev';
+      heroTagline.textContent = 'Discord Systems & Web Automation';
+      heroTitle.classList.remove('typing-caret');
+      heroTagline.classList.remove('typing-caret');
+    }
+
+    async function runFullBuildSequence() {
+      const token = ++runToken;
+      isSequenceRunning = true;
+      waitingForManualWelcomeClick = false;
+      manualWelcomeResolver = null;
+
+      resetAllElements();
+
+      // Position cursor near top-left entry
+      cursorX = Math.max(30, window.innerWidth * 0.18);
+      cursorY = Math.max(40, window.innerHeight * 0.22);
+      builderCursor.style.transform = `translate3d(${cursorX}px, ${cursorY}px, 0)`;
+      builderCursor.style.opacity = '1';
+
+      await wait(180, token);
+
+      // -----------------------------------------------------------
+      // STAGE 1: Hero Welcome Button Construction & Click Pulse
+      // -----------------------------------------------------------
+      const okWelcome = await constructComponent(
+        'wrap-welcome',
+        'wire-welcome',
+        'welcome-btn',
+        'building: Welcome CTA',
+        token,
+        { moveMs: 420, traceMs: 380 }
+      );
+      if (!okWelcome) return;
+
+      // Move cursor to center of Welcome button and click/pulse it
+      const wRect = welcomeBtn.getBoundingClientRect();
+      const wCenterX = wRect.left + wRect.width / 2;
+      const wCenterY = wRect.top + wRect.height / 2;
+
+      if (!(await moveCursorTo(wCenterX, wCenterY, 240, token))) return;
+      setTelemetry('activating layout...', 'bg-emerald-400 animate-pulse');
+
+      cursorArrow.style.transform = 'scale(0.82)';
+      welcomeBtn.classList.add('cursor-click');
+      spawnSparks(wCenterX, wCenterY, 16, true);
+
+      await wait(150, token);
+      cursorArrow.style.transform = 'scale(1)';
+      welcomeBtn.classList.remove('cursor-click');
+      welcomeBtn.classList.add('activated');
+      welcomeLabel.textContent = 'Welcome ✓';
+
+      await wait(160, token);
+
+      // -----------------------------------------------------------
+      // STAGE 2: Identity Header & Live Status Badge
+      // -----------------------------------------------------------
+      const okBadge = await constructComponent(
+        'wrap-badge',
+        'wire-badge',
+        'el-badge',
+        'building: status badge',
+        token,
+        { moveMs: 360, traceMs: 280 }
+      );
+      if (!okBadge) return;
+
+      const okHero = await constructComponent(
+        'wrap-hero',
+        'wire-hero',
+        'el-hero',
+        'assembling: identity header',
+        token,
+        { moveMs: 320, traceMs: 320 }
+      );
+      if (!okHero) return;
+
+      // Crisp rapid typewriter assembly
+      await typeText(heroTitle, 'sortofdev', 36, token);
+      await typeText(heroTagline, 'Discord Systems & Web Automation', 18, token);
+
+      // -----------------------------------------------------------
+      // STAGE 3: 3 Sleek Bento Project Cards
+      // -----------------------------------------------------------
+      const cards = [
+        { wrap: 'wrap-card-1', wire: 'wire-card-1', el: 'el-card-1', label: 'building: module 01/03' },
+        { wrap: 'wrap-card-2', wire: 'wire-card-2', el: 'el-card-2', label: 'building: module 02/03' },
+        { wrap: 'wrap-card-3', wire: 'wire-card-3', el: 'el-card-3', label: 'building: module 03/03' }
+      ];
+
+      for (let i = 0; i < cards.length; i++) {
+        const c = cards[i];
+        const okCard = await constructComponent(
+          c.wrap,
+          c.wire,
+          c.el,
+          c.label,
+          token,
+          { moveMs: 310, traceMs: 270 }
+        );
+        if (!okCard) return;
+      }
+
+      // -----------------------------------------------------------
+      // STAGE 4: Minimal Footer Dock (Copy Discord)
+      // -----------------------------------------------------------
+      const okDock = await constructComponent(
+        'wrap-dock',
+        'wire-dock',
+        'el-dock',
+        'building: footer dock',
+        token,
+        { moveMs: 340, traceMs: 260 }
+      );
+      if (!okDock) return;
+
+      // Settle cursor off to the side and fade out smoothly
+      await moveCursorTo(cursorX + 75, cursorY + 35, 320, token);
+      builderCursor.style.opacity = '0';
+      setTelemetry('build complete', 'bg-emerald-400');
+      isSequenceRunning = false;
+    }
+
+    // Interactive hover tilt on bento cards
+    document.querySelectorAll('.bento-card').forEach((card) => {
+      card.addEventListener('mousemove', (e) => {
+        if (!card.classList.contains('built')) return;
+        const rect = card.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        card.style.transform = `perspective(700px) rotateX(${(-y * 5).toFixed(2)}deg) rotateY(${(x * 5).toFixed(2)}deg) translateY(-2px)`;
+      });
+
+      card.addEventListener('mouseleave', () => {
+        if (!card.classList.contains('built')) return;
+        card.style.transform = 'perspective(700px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+      });
+    });
+
+    // Welcome button manual click feedback
+    welcomeBtn.addEventListener('click', (e) => {
+      const rect = welcomeBtn.getBoundingClientRect();
+      spawnSparks(e.clientX || rect.left + rect.width / 2, e.clientY || rect.top + rect.height / 2, 14, true);
+      welcomeBtn.classList.add('cursor-click');
+      setTimeout(() => welcomeBtn.classList.remove('cursor-click'), 160);
+    });
+
+    // Replay button handler
+    replayBtn.addEventListener('click', () => {
+      runFullBuildSequence();
+    });
+
+    // Toast notification helper
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+    }
+
+    // One-click Copy Discord handle
+    copyDiscordBtn.addEventListener('click', (e) => {
+      const tag = 'sortofdev';
+      const temp = document.createElement('textarea');
+      temp.value = tag;
+      temp.setAttribute('readonly', '');
+      temp.style.position = 'absolute';
+      temp.style.left = '-9999px';
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast('Copied Discord: sortofdev');
+      } catch (err) {
+        showToast('Discord: sortofdev');
+      }
+      document.body.removeChild(temp);
+
+      const rect = copyDiscordBtn.getBoundingClientRect();
+      spawnSparks(e.clientX || rect.left + rect.width / 2, e.clientY || rect.top + rect.height / 2, 12, true);
+    });
+
+    // Auto-start sequence on page load
+    window.addEventListener('load', () => {
+      setTimeout(runFullBuildSequence, 250);
+    });
+  </script>
+</body>
+</html>
