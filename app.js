@@ -1,5 +1,5 @@
 (() => {
-  const BRIDGE_URL = 'https://dbot.wisp.uno';
+  const TELEMETRY_URL = '/api/telemetry';
   const FALLBACK_AVATAR = './favicon.png';
   const pageLoadedAt = Date.now();
   let bridgeOnlineSince = null;
@@ -66,21 +66,21 @@
     toastEl.textContent = msg;
     toastEl.classList.add('show');
     clearTimeout(toast._t);
-    toast._t = setTimeout(() => toastEl.classList.remove('show'), 1600);
+    toast._t = setTimeout(() => toastEl.classList.remove('show'), 1400);
   }
 
-  function sparks(x, y, n = 12) {
+  function sparks(x, y, n = 10) {
     for (let i = 0; i < n; i++) {
       const sp = document.createElement('span');
       sp.className = 'spark';
       const a = (Math.PI * 2 * i) / n;
-      const d = 24 + Math.random() * 38;
+      const d = 20 + Math.random() * 32;
       sp.style.left = `${x}px`;
       sp.style.top = `${y}px`;
       sp.style.setProperty('--dx', `${Math.cos(a) * d}px`);
       sp.style.setProperty('--dy', `${Math.sin(a) * d}px`);
       document.body.appendChild(sp);
-      setTimeout(() => sp.remove(), 620);
+      setTimeout(() => sp.remove(), 360);
     }
   }
 
@@ -92,10 +92,10 @@
 
   async function tapCursor(x, y, tag) {
     moveCursor(x, y, tag);
-    await wait(200);
+    await wait(75);
     cursorEl.classList.add('snapping');
-    sparks(x, y, 8);
-    await wait(130);
+    sparks(x, y, 6);
+    await wait(55);
     cursorEl.classList.remove('snapping');
   }
 
@@ -161,31 +161,26 @@
       </div>`).join('');
   }
 
-  async function fetchBridge() {
-    const endpoints = [BRIDGE_URL, `${BRIDGE_URL}/telemetry`];
-    for (const url of endpoints) {
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 5000);
-      try {
-        const res = await fetch(url, { cache: 'no-store', signal: ctrl.signal });
-        if (!res.ok) continue;
-        const j = await res.json().catch(() => null);
-        if (j?.ok) {
-          if (typeof j.uptimeSec === 'number') bridgeOnlineSince = Date.now() - j.uptimeSec * 1000;
-          return j;
-        }
-      } catch {
-        // try next endpoint
-      } finally {
-        clearTimeout(timer);
-      }
+  async function fetchTelemetry() {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 4500);
+    try {
+      const res = await fetch(TELEMETRY_URL, { cache: 'no-store', signal: ctrl.signal });
+      if (!res.ok) return null;
+      const j = await res.json().catch(() => null);
+      if (!j?.ok) return null;
+      if (typeof j.uptimeSec === 'number') bridgeOnlineSince = Date.now() - j.uptimeSec * 1000;
+      return j;
+    } catch {
+      return null;
+    } finally {
+      clearTimeout(timer);
     }
-    return null;
   }
 
   async function syncAll() {
     bridgeStateEl.textContent = 'SYNCING';
-    const data = await fetchBridge();
+    const data = await fetchTelemetry();
     const g = data?.guild;
 
     if (g?.icon) widgetGuildIcon.src = g.icon;
@@ -206,20 +201,13 @@
     statMuteDeaf.textContent = `${muteVal} / ${deafVal}`;
     statBoosts.textContent = String(boostsVal);
 
-    if (g?.inviteUrl) {
-      inviteLink.href = g.inviteUrl;
-      inviteLink.classList.remove('is-hidden');
-    } else {
-      inviteLink.classList.add('is-hidden');
-    }
-
     if (data) {
       widgetMetaLine.textContent = `${data.botUsername ? `Bot: ${data.botUsername} • ` : ''}Updated ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
       guildSubtitleEl.textContent = `${membersVal} members • ${vcVal} in voice • ${gwCount} active giveaways`;
       bridgeStateEl.textContent = data.online === false ? 'BOT IDLE' : 'LIVE';
       dockStatusText.textContent = 'Connected to live bot telemetry';
     } else {
-      widgetMetaLine.textContent = 'Check that telemetry.js is running and https://dbot.wisp.uno returns JSON';
+      widgetMetaLine.textContent = 'Telemetry currently offline';
       guildSubtitleEl.textContent = 'Waiting for live bot telemetry...';
       bridgeStateEl.textContent = 'OFFLINE';
       dockStatusText.textContent = 'Waiting for telemetry connection';
@@ -255,7 +243,7 @@
     void scanline.offsetWidth;
     scanline.classList.add('sweep');
     moveCursor(rect.left + rect.width / 2, rect.top + rect.height / 2, 'Welcome');
-    await wait(300);
+    await wait(110);
     if (id !== runId) return;
     cursorEl.style.opacity = '0';
   }
@@ -264,13 +252,13 @@
     if (welcomeBtn.disabled) return;
     welcomeBtn.classList.add('tapped');
     const r = welcomeBtn.getBoundingClientRect();
-    sparks(r.left + r.width / 2, r.top + r.height / 2, 16);
-    await wait(140);
+    sparks(r.left + r.width / 2, r.top + r.height / 2, 12);
+    await wait(70);
     document.body.classList.add('entered');
     siteEl.setAttribute('aria-hidden', 'false');
 
     for (const el of document.querySelectorAll('.build-target')) {
-      await wait(110);
+      await wait(45);
       el.classList.add('constructed');
       const b = el.getBoundingClientRect();
       moveCursor(
@@ -279,7 +267,7 @@
         el.dataset.build
       );
     }
-    await wait(240);
+    await wait(90);
     cursorEl.style.opacity = '0';
     syncAll();
   }
