@@ -1,7 +1,7 @@
 export default async function handler(req, res) {
-  const target = process.env.BOT_TELEMETRY_URL;
+  const target = (process.env.BOT_TELEMETRY_URL || '').trim().replace(/\/+$/, '');
   if (!target) {
-    return res.status(503).json({ ok: false, error: 'BOT_TELEMETRY_URL not configured' });
+    return res.status(503).json({ ok: false, error: 'Set BOT_TELEMETRY_URL in environment variables' });
   }
 
   const ctrl = new AbortController();

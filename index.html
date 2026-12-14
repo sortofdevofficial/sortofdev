@@ -36,7 +36,7 @@
   </div>
 
   <main class="site" id="site">
-    <header class="topbar scroll-build" data-build="header">
+    <header class="topbar build-part" data-build="header">
       <div class="brand-lockup">
         <img class="ui-icon" id="brandIcon" src="./favicon.png" alt="sortofdev logo" />
         <span class="brand-title">sortofdev</span>
@@ -47,7 +47,7 @@
       </nav>
     </header>
 
-    <section class="hero scroll-build" data-build="hero" aria-labelledby="guildTitle">
+    <section class="hero build-part" data-build="hero" aria-labelledby="guildTitle">
       <div class="status-pill">
         <img class="ui-icon sm" src="./favicon.png" alt="" />
         <span class="pulse-dot"></span>
@@ -61,7 +61,7 @@
       <p class="subtitle" id="guildSubtitle">Live community telemetry, voice channel status, mute/deafen counters, and active giveaways.</p>
     </section>
 
-    <section class="widget-showcase scroll-build" data-build="widget" aria-labelledby="widgetGuildName">
+    <section class="widget-showcase build-part" data-build="widget" aria-labelledby="widgetGuildName">
       <div class="widget-banner">
         <div class="widget-guild">
           <img class="widget-avatar" id="widgetGuildIcon" src="./favicon.png" alt="Community icon" />
@@ -83,7 +83,7 @@
       </div>
 
       <div class="panels-2col">
-        <article class="subpanel" aria-labelledby="gwHeading">
+        <article class="subpanel build-part" data-build="giveaways" aria-labelledby="gwHeading">
           <div class="subpanel-head">
             <h3 id="gwHeading">ACTIVE GIVEAWAYS</h3>
             <span class="mono-dim" id="gwCountLabel">0 active</span>
@@ -93,7 +93,7 @@
           </div>
         </article>
 
-        <article class="subpanel" aria-labelledby="membersHeading">
+        <article class="subpanel build-part" data-build="members" aria-labelledby="membersHeading">
           <div class="subpanel-head">
             <h3 id="membersHeading">MEMBERS &amp; JOINED TIMELINE</h3>
             <span class="mono-dim" id="memberCountLabel">0 shown</span>
@@ -105,45 +105,45 @@
       </div>
     </section>
 
-    <section class="info-band scroll-build" data-build="features" aria-labelledby="highlightsHeading">
+    <section class="info-band build-part" data-build="systems" aria-labelledby="highlightsHeading">
       <div class="section-head">
         <h2 id="highlightsHeading">Community Systems</h2>
-        <span class="mono-dim">Scroll to explore live modules</span>
+        <span class="mono-dim">Real-time server &amp; bot status</span>
       </div>
       <div class="feature-grid">
-        <article class="feature-card scroll-build" data-build="voice-card">
+        <article class="feature-card build-part" data-build="voice">
           <h3>Voice &amp; Audio States</h3>
           <p>Tracks active voice members alongside live mute and deafen states so the community pulse stays accurate in real time.</p>
         </article>
-        <article class="feature-card scroll-build" data-build="gw-card">
+        <article class="feature-card build-part" data-build="gw-feed">
           <h3>Instant Giveaways</h3>
           <p>Displays live giveaway prizes, winner counts, and end times directly from the active bot state without page reloads.</p>
         </article>
-        <article class="feature-card scroll-build" data-build="join-card">
+        <article class="feature-card build-part" data-build="timeline">
           <h3>Join Timeline</h3>
           <p>Shows recent members with avatars, display names, and join timestamps as new people enter the server.</p>
         </article>
       </div>
     </section>
 
-    <section class="info-band scroll-build" data-build="faq" aria-labelledby="faqHeading">
+    <section class="info-band build-part" data-build="faq" aria-labelledby="faqHeading">
       <div class="section-head">
         <h2 id="faqHeading">Quick Overview</h2>
         <span class="mono-dim">Live status details</span>
       </div>
       <div class="faq-list">
-        <article class="faq-item scroll-build" data-build="faq-1">
+        <article class="faq-item build-part" data-build="refresh">
           <h3>How often does the live data refresh?</h3>
           <p>Data refreshes automatically every 20 seconds and whenever you press Refresh Live.</p>
         </article>
-        <article class="faq-item scroll-build" data-build="faq-2">
+        <article class="faq-item build-part" data-build="audio">
           <h3>What do the voice indicators show?</h3>
           <p>They show how many members are in voice channels along with how many are currently muted or deafened.</p>
         </article>
       </div>
     </section>
 
-    <footer class="dock scroll-build" data-build="dock">
+    <footer class="dock build-part" data-build="dock">
       <div class="dock-left">
         <img class="ui-icon sm" src="./favicon.png" alt="" />
         <span id="dockStatusText">Live Telemetry Ready</span>

@@ -47,8 +47,8 @@
   const bridgeStateEl = document.getElementById('bridgeState');
   const dockStatusText = document.getElementById('dockStatusText');
 
-  const scrollBlocks = [...document.querySelectorAll('.scroll-build')];
-  let observer = null;
+  const buildParts = [...document.querySelectorAll('.build-part')];
+  let buildToken = 0;
 
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const fmtDuration = ms => {
@@ -69,21 +69,21 @@
     toastEl.textContent = msg;
     toastEl.classList.add('show');
     clearTimeout(toast._t);
-    toast._t = setTimeout(() => toastEl.classList.remove('show'), 1300);
+    toast._t = setTimeout(() => toastEl.classList.remove('show'), 1200);
   }
 
-  function sparks(x, y, n = 8) {
+  function sparks(x, y, n = 7) {
     for (let i = 0; i < n; i++) {
       const sp = document.createElement('span');
       sp.className = 'spark';
       const a = (Math.PI * 2 * i) / n;
-      const d = 18 + Math.random() * 28;
+      const d = 16 + Math.random() * 24;
       sp.style.left = `${x}px`;
       sp.style.top = `${y}px`;
       sp.style.setProperty('--dx', `${Math.cos(a) * d}px`);
       sp.style.setProperty('--dy', `${Math.sin(a) * d}px`);
       document.body.appendChild(sp);
-      setTimeout(() => sp.remove(), 320);
+      setTimeout(() => sp.remove(), 280);
     }
   }
 
@@ -95,60 +95,27 @@
 
   async function tapCursor(x, y, tag) {
     moveCursor(x, y, tag);
-    await wait(55);
+    await wait(45);
     cursorEl.classList.add('snapping');
     sparks(x, y, 5);
-    await wait(40);
+    await wait(35);
     cursorEl.classList.remove('snapping');
   }
 
-  function constructBlock(el) {
-    if (!el || el.classList.contains('constructed')) return;
-    el.classList.add('constructed');
-    const b = el.getBoundingClientRect();
-    if (b.height > 0 && b.width > 0) {
-      moveCursor(
-        Math.min(window.innerWidth - 48, Math.max(24, b.left + 36)),
-        Math.min(window.innerHeight - 48, Math.max(24, b.top + 18)),
-        el.dataset.build || 'build'
-      );
-      clearTimeout(constructBlock._hideT);
-      constructBlock._hideT = setTimeout(() => {
-        cursorEl.style.opacity = '0';
-      }, 260);
+  async function buildWholeSite(token) {
+    for (const el of buildParts) {
+      if (token !== buildToken) return;
+      const b = el.getBoundingClientRect();
+      const tx = Math.min(window.innerWidth - 52, Math.max(24, b.left + Math.min(140, b.width * 0.25)));
+      const ty = Math.min(window.innerHeight - 48, Math.max(24, b.top + 14));
+      moveCursor(tx, ty, el.dataset.build || 'build');
+      el.classList.add('constructed');
+      await wait(42);
     }
-  }
-
-  function setupScrollBuilder() {
-    if (observer) observer.disconnect();
-    scrollBlocks.forEach(el => el.classList.remove('constructed'));
-
-    const revealVisible = () => {
-      const vh = window.innerHeight || 900;
-      for (const el of scrollBlocks) {
-        const r = el.getBoundingClientRect();
-        if (r.top < vh * 0.96 && r.bottom > 0) {
-          constructBlock(el);
-        }
-      }
-    };
-
-    if ('IntersectionObserver' in window) {
-      observer = new IntersectionObserver(entries => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            constructBlock(entry.target);
-            observer.unobserve(entry.target);
-          }
-        }
-      }, { rootMargin: '0px 0px -4% 0px', threshold: 0.04 });
-
-      for (const el of scrollBlocks) observer.observe(el);
+    if (token === buildToken) {
+      await wait(80);
+      cursorEl.style.opacity = '0';
     }
-
-    revealVisible();
-    window.addEventListener('scroll', revealVisible, { passive: true });
-    window.addEventListener('resize', revealVisible, { passive: true });
   }
 
   function renderGiveaways(gw) {
@@ -276,14 +243,13 @@
     renderMembers(data);
   }
 
-  let runId = 0;
   async function runBuild() {
-    const id = ++runId;
+    const token = ++buildToken;
     document.body.classList.remove('entered');
     welcomeBtn.disabled = true;
     welcomeBtn.classList.remove('built', 'tapped');
     welcomeWire.classList.remove('active');
-    scrollBlocks.forEach(el => el.classList.remove('constructed'));
+    buildParts.forEach(el => el.classList.remove('constructed'));
 
     const rect = welcomeWire.getBoundingClientRect();
     welcomeDim.textContent = `${Math.round(rect.width)}px × ${Math.round(rect.height)}px`;
@@ -293,7 +259,7 @@
     await tapCursor(rect.right, rect.top, 'tr');
     await tapCursor(rect.right, rect.bottom, 'br');
     await tapCursor(rect.left, rect.bottom, 'bl');
-    if (id !== runId) return;
+    if (token !== buildToken) return;
 
     welcomeBtn.classList.add('built');
     welcomeBtn.disabled = false;
@@ -301,26 +267,29 @@
     void scanline.offsetWidth;
     scanline.classList.add('sweep');
     moveCursor(rect.left + rect.width / 2, rect.top + rect.height / 2, 'Welcome');
-    await wait(80);
-    if (id !== runId) return;
+    await wait(70);
+    if (token !== buildToken) return;
     cursorEl.style.opacity = '0';
   }
 
   async function enter() {
     if (welcomeBtn.disabled) return;
+    const token = ++buildToken;
     welcomeBtn.classList.add('tapped');
     const r = welcomeBtn.getBoundingClientRect();
-    sparks(r.left + r.width / 2, r.top + r.height / 2, 10);
-    await wait(50);
+    sparks(r.left + r.width / 2, r.top + r.height / 2, 8);
+    await wait(45);
     document.body.classList.add('entered');
-    setupScrollBuilder();
     syncAll();
+    await buildWholeSite(token);
   }
 
   welcomeBtn.addEventListener('click', enter);
-  replayBtn.addEventListener('click', () => {
-    runBuild();
-    toast('Replaying intro');
+  replayBtn.addEventListener('click', async () => {
+    const token = ++buildToken;
+    buildParts.forEach(el => el.classList.remove('constructed'));
+    toast('Building site');
+    await buildWholeSite(token);
   });
   syncBtn.addEventListener('click', () => {
     syncAll();
