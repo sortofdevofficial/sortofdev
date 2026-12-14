@@ -23,7 +23,6 @@
   const welcomeDim = document.getElementById('welcomeDim');
   const welcomeBtn = document.getElementById('welcomeBtn');
   const scanline = document.getElementById('scanline');
-  const siteEl = document.getElementById('site');
   const syncBtn = document.getElementById('syncBtn');
   const replayBtn = document.getElementById('replayBtn');
   const inviteLink = document.getElementById('inviteLink');
@@ -69,21 +68,21 @@
     toastEl.textContent = msg;
     toastEl.classList.add('show');
     clearTimeout(toast._t);
-    toast._t = setTimeout(() => toastEl.classList.remove('show'), 1200);
+    toast._t = setTimeout(() => toastEl.classList.remove('show'), 1500);
   }
 
-  function sparks(x, y, n = 7) {
+  function sparks(x, y, n = 10) {
     for (let i = 0; i < n; i++) {
       const sp = document.createElement('span');
       sp.className = 'spark';
       const a = (Math.PI * 2 * i) / n;
-      const d = 16 + Math.random() * 24;
+      const d = 22 + Math.random() * 34;
       sp.style.left = `${x}px`;
       sp.style.top = `${y}px`;
       sp.style.setProperty('--dx', `${Math.cos(a) * d}px`);
       sp.style.setProperty('--dy', `${Math.sin(a) * d}px`);
       document.body.appendChild(sp);
-      setTimeout(() => sp.remove(), 280);
+      setTimeout(() => sp.remove(), 540);
     }
   }
 
@@ -93,27 +92,30 @@
     cursorEl.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
   }
 
-  async function tapCursor(x, y, tag) {
+  async function tapCursor(x, y, tag, pauseMs = 380) {
     moveCursor(x, y, tag);
-    await wait(45);
+    await wait(pauseMs);
     cursorEl.classList.add('snapping');
-    sparks(x, y, 5);
-    await wait(35);
+    sparks(x, y, 7);
+    await wait(160);
     cursorEl.classList.remove('snapping');
   }
 
-  async function buildWholeSite(token) {
+  async function buildWholeSite(token, totalMs = 10000) {
+    if (!buildParts.length) return;
+    const stepMs = Math.max(250, Math.floor(totalMs / buildParts.length));
     for (const el of buildParts) {
       if (token !== buildToken) return;
       const b = el.getBoundingClientRect();
-      const tx = Math.min(window.innerWidth - 52, Math.max(24, b.left + Math.min(140, b.width * 0.25)));
-      const ty = Math.min(window.innerHeight - 48, Math.max(24, b.top + 14));
+      const tx = Math.min(window.innerWidth - 56, Math.max(24, b.left + Math.min(160, b.width * 0.25)));
+      const ty = Math.min(window.innerHeight - 52, Math.max(24, b.top + 16));
       moveCursor(tx, ty, el.dataset.build || 'build');
+      sparks(tx, ty, 6);
       el.classList.add('constructed');
-      await wait(42);
+      await wait(stepMs);
     }
     if (token === buildToken) {
-      await wait(80);
+      await wait(240);
       cursorEl.style.opacity = '0';
     }
   }
@@ -182,12 +184,12 @@
 
   async function fetchTelemetry() {
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 4500);
+    const timer = setTimeout(() => ctrl.abort(), 5500);
     try {
       const res = await fetch(TELEMETRY_URL, { cache: 'no-store', signal: ctrl.signal });
       if (!res.ok) return null;
       const j = await res.json().catch(() => null);
-      if (!j?.ok) return null;
+      if (!j || j.ok === false || j.offline) return null;
       if (typeof j.uptimeSec === 'number') bridgeOnlineSince = Date.now() - j.uptimeSec * 1000;
       return j;
     } catch {
@@ -233,7 +235,7 @@
       bridgeStateEl.textContent = data.online === false ? 'BOT IDLE' : 'LIVE';
       dockStatusText.textContent = 'Connected to live bot telemetry';
     } else {
-      widgetMetaLine.textContent = 'Telemetry currently offline';
+      widgetMetaLine.textContent = 'Check BOT_TELEMETRY_URL on Vercel & port on Wispbyte';
       guildSubtitleEl.textContent = 'Waiting for live bot telemetry...';
       bridgeStateEl.textContent = 'OFFLINE';
       dockStatusText.textContent = 'Waiting for telemetry connection';
@@ -255,19 +257,23 @@
     welcomeDim.textContent = `${Math.round(rect.width)}px × ${Math.round(rect.height)}px`;
 
     welcomeWire.classList.add('active');
-    await tapCursor(rect.left, rect.top, 'tl');
-    await tapCursor(rect.right, rect.top, 'tr');
-    await tapCursor(rect.right, rect.bottom, 'br');
-    await tapCursor(rect.left, rect.bottom, 'bl');
+    await tapCursor(rect.left, rect.top, 'tl', 450);
+    await tapCursor(rect.right, rect.top, 'tr', 450);
+    await tapCursor(rect.right, rect.bottom, 'br', 450);
+    await tapCursor(rect.left, rect.bottom, 'bl', 450);
     if (token !== buildToken) return;
 
     welcomeBtn.classList.add('built');
-    welcomeBtn.disabled = false;
+    moveCursor(rect.left + rect.width / 2, rect.top + rect.height / 2, 'building button');
     scanline.classList.remove('sweep');
     void scanline.offsetWidth;
     scanline.classList.add('sweep');
+    await wait(1200);
+    if (token !== buildToken) return;
+
+    welcomeBtn.disabled = false;
     moveCursor(rect.left + rect.width / 2, rect.top + rect.height / 2, 'Welcome');
-    await wait(70);
+    await wait(350);
     if (token !== buildToken) return;
     cursorEl.style.opacity = '0';
   }
@@ -277,19 +283,19 @@
     const token = ++buildToken;
     welcomeBtn.classList.add('tapped');
     const r = welcomeBtn.getBoundingClientRect();
-    sparks(r.left + r.width / 2, r.top + r.height / 2, 8);
-    await wait(45);
+    sparks(r.left + r.width / 2, r.top + r.height / 2, 12);
+    await wait(180);
     document.body.classList.add('entered');
     syncAll();
-    await buildWholeSite(token);
+    await buildWholeSite(token, 10000);
   }
 
   welcomeBtn.addEventListener('click', enter);
   replayBtn.addEventListener('click', async () => {
     const token = ++buildToken;
     buildParts.forEach(el => el.classList.remove('constructed'));
-    toast('Building site');
-    await buildWholeSite(token);
+    toast('Building site (~10s)');
+    await buildWholeSite(token, 10000);
   });
   syncBtn.addEventListener('click', () => {
     syncAll();

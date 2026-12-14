@@ -76,7 +76,7 @@ html, body {
 }
 
 .scanline.sweep {
-  animation: scanSweep 0.28s var(--ease) forwards;
+  animation: scanSweep 0.65s var(--ease) forwards;
 }
 
 @keyframes scanSweep {
@@ -94,7 +94,7 @@ html, body {
   box-shadow: 0 0 8px rgba(255, 255, 255, 0.75);
   pointer-events: none;
   z-index: 35;
-  animation: sparkFly 260ms var(--ease) forwards;
+  animation: sparkFly 520ms var(--ease) forwards;
 }
 
 @keyframes sparkFly {
@@ -109,7 +109,7 @@ html, body {
   z-index: 40;
   pointer-events: none;
   transform: translate3d(50vw, 50vh, 0);
-  transition: transform 95ms var(--ease), opacity 110ms ease;
+  transition: transform 340ms var(--ease), opacity 220ms ease;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -122,7 +122,7 @@ html, body {
 .cursor-pointer {
   display: inline-flex;
   filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.7));
-  transition: transform 70ms var(--ease);
+  transition: transform 140ms var(--ease);
 }
 
 .cursor-tag {
@@ -143,7 +143,7 @@ html, body {
   display: grid;
   place-items: center;
   padding: var(--pad);
-  transition: opacity 160ms var(--ease), transform 160ms var(--ease), visibility 160ms;
+  transition: opacity 320ms var(--ease), transform 320ms var(--ease), visibility 320ms;
 }
 
 body.entered .welcome-stage {
@@ -155,8 +155,8 @@ body.entered .welcome-stage {
 
 .wire-frame {
   position: relative;
-  width: clamp(200px, 52vw, 240px);
-  height: clamp(54px, 8vh, 62px);
+  width: clamp(210px, 54vw, 250px);
+  height: clamp(56px, 8.5vh, 64px);
   display: grid;
   place-items: center;
   border: 1px dashed rgba(255, 255, 255, 0.28);
@@ -173,7 +173,7 @@ body.entered .welcome-stage {
   height: 9px;
   border-color: #fff;
   opacity: 0;
-  transition: opacity 90ms ease;
+  transition: opacity 180ms ease;
 }
 
 .wire-frame.active .corner {
@@ -210,9 +210,9 @@ body.entered .welcome-stage {
   letter-spacing: 0.02em;
   cursor: pointer;
   opacity: 0;
-  transform: scale(0.92);
+  transform: scale(0.9);
   box-shadow: 0 10px 30px rgba(255, 255, 255, 0.14);
-  transition: opacity 120ms var(--ease), transform 130ms var(--ease), background 110ms ease;
+  transition: opacity 420ms var(--ease), transform 460ms var(--ease), background 140ms ease;
 }
 
 .welcome-btn.built {
@@ -234,9 +234,9 @@ body.entered .welcome-stage {
   flex-direction: column;
   gap: clamp(22px, 3.2vw, 36px);
   opacity: 0;
-  transform: translateY(8px);
+  transform: translateY(10px);
   pointer-events: none;
-  transition: opacity 160ms var(--ease), transform 180ms var(--ease);
+  transition: opacity 260ms var(--ease), transform 300ms var(--ease);
 }
 
 body.entered .site {
@@ -262,8 +262,8 @@ body.entered .site {
 
 .build-part {
   opacity: 0;
-  transform: translateY(10px) scale(0.99);
-  transition: opacity 150ms var(--ease), transform 170ms var(--ease);
+  transform: translateY(14px) scale(0.99);
+  transition: opacity 380ms var(--ease), transform 420ms var(--ease);
 }
 
 .build-part.constructed {
@@ -318,7 +318,7 @@ body.entered .site {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  transition: background 110ms var(--ease), color 110ms var(--ease), border-color 110ms var(--ease), transform 95ms var(--ease);
+  transition: background 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease), transform 120ms var(--ease);
 }
 
 .mono-btn:hover {
@@ -472,7 +472,7 @@ body.entered .site {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  transition: border-color 110ms var(--ease), transform 110ms var(--ease);
+  transition: border-color 140ms var(--ease), transform 140ms var(--ease);
 }
 
 .stat-box:hover {
@@ -569,7 +569,7 @@ body.entered .site {
   border-radius: 10px;
   border: 1px solid rgba(255, 255, 255, 0.08);
   background: rgba(10, 11, 16, 0.78);
-  transition: border-color 110ms var(--ease), background 110ms var(--ease);
+  transition: border-color 140ms var(--ease), background 140ms var(--ease);
 }
 
 .list-row:hover {
@@ -687,7 +687,7 @@ body.entered .site {
   padding: 9px 16px;
   border-radius: 999px;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
-  transition: opacity 130ms ease, transform 150ms var(--ease);
+  transition: opacity 150ms ease, transform 170ms var(--ease);
 }
 
 .toast.show {
