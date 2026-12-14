@@ -47,6 +47,9 @@
   const bridgeStateEl = document.getElementById('bridgeState');
   const dockStatusText = document.getElementById('dockStatusText');
 
+  const scrollBlocks = [...document.querySelectorAll('.scroll-build')];
+  let observer = null;
+
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const fmtDuration = ms => {
     const s = Math.max(0, Math.floor(ms / 1000));
@@ -66,21 +69,21 @@
     toastEl.textContent = msg;
     toastEl.classList.add('show');
     clearTimeout(toast._t);
-    toast._t = setTimeout(() => toastEl.classList.remove('show'), 1400);
+    toast._t = setTimeout(() => toastEl.classList.remove('show'), 1300);
   }
 
-  function sparks(x, y, n = 10) {
+  function sparks(x, y, n = 8) {
     for (let i = 0; i < n; i++) {
       const sp = document.createElement('span');
       sp.className = 'spark';
       const a = (Math.PI * 2 * i) / n;
-      const d = 20 + Math.random() * 32;
+      const d = 18 + Math.random() * 28;
       sp.style.left = `${x}px`;
       sp.style.top = `${y}px`;
       sp.style.setProperty('--dx', `${Math.cos(a) * d}px`);
       sp.style.setProperty('--dy', `${Math.sin(a) * d}px`);
       document.body.appendChild(sp);
-      setTimeout(() => sp.remove(), 360);
+      setTimeout(() => sp.remove(), 320);
     }
   }
 
@@ -92,11 +95,60 @@
 
   async function tapCursor(x, y, tag) {
     moveCursor(x, y, tag);
-    await wait(75);
-    cursorEl.classList.add('snapping');
-    sparks(x, y, 6);
     await wait(55);
+    cursorEl.classList.add('snapping');
+    sparks(x, y, 5);
+    await wait(40);
     cursorEl.classList.remove('snapping');
+  }
+
+  function constructBlock(el) {
+    if (!el || el.classList.contains('constructed')) return;
+    el.classList.add('constructed');
+    const b = el.getBoundingClientRect();
+    if (b.height > 0 && b.width > 0) {
+      moveCursor(
+        Math.min(window.innerWidth - 48, Math.max(24, b.left + 36)),
+        Math.min(window.innerHeight - 48, Math.max(24, b.top + 18)),
+        el.dataset.build || 'build'
+      );
+      clearTimeout(constructBlock._hideT);
+      constructBlock._hideT = setTimeout(() => {
+        cursorEl.style.opacity = '0';
+      }, 260);
+    }
+  }
+
+  function setupScrollBuilder() {
+    if (observer) observer.disconnect();
+    scrollBlocks.forEach(el => el.classList.remove('constructed'));
+
+    const revealVisible = () => {
+      const vh = window.innerHeight || 900;
+      for (const el of scrollBlocks) {
+        const r = el.getBoundingClientRect();
+        if (r.top < vh * 0.96 && r.bottom > 0) {
+          constructBlock(el);
+        }
+      }
+    };
+
+    if ('IntersectionObserver' in window) {
+      observer = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            constructBlock(entry.target);
+            observer.unobserve(entry.target);
+          }
+        }
+      }, { rootMargin: '0px 0px -4% 0px', threshold: 0.04 });
+
+      for (const el of scrollBlocks) observer.observe(el);
+    }
+
+    revealVisible();
+    window.addEventListener('scroll', revealVisible, { passive: true });
+    window.addEventListener('resize', revealVisible, { passive: true });
   }
 
   function renderGiveaways(gw) {
@@ -201,6 +253,13 @@
     statMuteDeaf.textContent = `${muteVal} / ${deafVal}`;
     statBoosts.textContent = String(boostsVal);
 
+    if (g?.inviteUrl) {
+      inviteLink.href = g.inviteUrl;
+      inviteLink.classList.remove('is-hidden');
+    } else {
+      inviteLink.classList.add('is-hidden');
+    }
+
     if (data) {
       widgetMetaLine.textContent = `${data.botUsername ? `Bot: ${data.botUsername} • ` : ''}Updated ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
       guildSubtitleEl.textContent = `${membersVal} members • ${vcVal} in voice • ${gwCount} active giveaways`;
@@ -221,11 +280,10 @@
   async function runBuild() {
     const id = ++runId;
     document.body.classList.remove('entered');
-    siteEl.setAttribute('aria-hidden', 'true');
     welcomeBtn.disabled = true;
     welcomeBtn.classList.remove('built', 'tapped');
     welcomeWire.classList.remove('active');
-    document.querySelectorAll('.build-target').forEach(el => el.classList.remove('constructed'));
+    scrollBlocks.forEach(el => el.classList.remove('constructed'));
 
     const rect = welcomeWire.getBoundingClientRect();
     welcomeDim.textContent = `${Math.round(rect.width)}px × ${Math.round(rect.height)}px`;
@@ -243,7 +301,7 @@
     void scanline.offsetWidth;
     scanline.classList.add('sweep');
     moveCursor(rect.left + rect.width / 2, rect.top + rect.height / 2, 'Welcome');
-    await wait(110);
+    await wait(80);
     if (id !== runId) return;
     cursorEl.style.opacity = '0';
   }
@@ -252,23 +310,10 @@
     if (welcomeBtn.disabled) return;
     welcomeBtn.classList.add('tapped');
     const r = welcomeBtn.getBoundingClientRect();
-    sparks(r.left + r.width / 2, r.top + r.height / 2, 12);
-    await wait(70);
+    sparks(r.left + r.width / 2, r.top + r.height / 2, 10);
+    await wait(50);
     document.body.classList.add('entered');
-    siteEl.setAttribute('aria-hidden', 'false');
-
-    for (const el of document.querySelectorAll('.build-target')) {
-      await wait(45);
-      el.classList.add('constructed');
-      const b = el.getBoundingClientRect();
-      moveCursor(
-        Math.min(window.innerWidth - 40, b.left + 40),
-        Math.min(window.innerHeight - 40, b.top + 16),
-        el.dataset.build
-      );
-    }
-    await wait(90);
-    cursorEl.style.opacity = '0';
+    setupScrollBuilder();
     syncAll();
   }
 

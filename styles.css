@@ -18,6 +18,10 @@
   padding: 0;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 html, body {
   min-height: 100%;
   background: var(--bg);
@@ -72,7 +76,7 @@ html, body {
 }
 
 .scanline.sweep {
-  animation: scanSweep 0.36s var(--ease) forwards;
+  animation: scanSweep 0.32s var(--ease) forwards;
 }
 
 @keyframes scanSweep {
@@ -90,7 +94,7 @@ html, body {
   box-shadow: 0 0 8px rgba(255, 255, 255, 0.75);
   pointer-events: none;
   z-index: 35;
-  animation: sparkFly 340ms var(--ease) forwards;
+  animation: sparkFly 300ms var(--ease) forwards;
 }
 
 @keyframes sparkFly {
@@ -105,7 +109,7 @@ html, body {
   z-index: 40;
   pointer-events: none;
   transform: translate3d(50vw, 50vh, 0);
-  transition: transform 140ms var(--ease), opacity 140ms ease;
+  transition: transform 110ms var(--ease), opacity 120ms ease;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -118,7 +122,7 @@ html, body {
 .cursor-pointer {
   display: inline-flex;
   filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.7));
-  transition: transform 90ms var(--ease);
+  transition: transform 80ms var(--ease);
 }
 
 .cursor-tag {
@@ -139,7 +143,7 @@ html, body {
   display: grid;
   place-items: center;
   padding: var(--pad);
-  transition: opacity 220ms var(--ease), transform 220ms var(--ease), visibility 220ms;
+  transition: opacity 180ms var(--ease), transform 180ms var(--ease), visibility 180ms;
 }
 
 body.entered .welcome-stage {
@@ -169,7 +173,7 @@ body.entered .welcome-stage {
   height: 9px;
   border-color: #fff;
   opacity: 0;
-  transition: opacity 120ms ease;
+  transition: opacity 100ms ease;
 }
 
 .wire-frame.active .corner {
@@ -206,9 +210,9 @@ body.entered .welcome-stage {
   letter-spacing: 0.02em;
   cursor: pointer;
   opacity: 0;
-  transform: scale(0.9);
+  transform: scale(0.92);
   box-shadow: 0 10px 30px rgba(255, 255, 255, 0.14);
-  transition: opacity 160ms var(--ease), transform 180ms var(--ease), background 140ms ease;
+  transition: opacity 140ms var(--ease), transform 150ms var(--ease), background 120ms ease;
 }
 
 .welcome-btn.built {
@@ -225,14 +229,14 @@ body.entered .welcome-stage {
   z-index: 10;
   width: min(100%, var(--max-w));
   margin: 0 auto;
-  padding: clamp(20px, 3.6vw, 44px) var(--pad) clamp(44px, 6vw, 76px);
+  padding: clamp(20px, 3.6vw, 44px) var(--pad) clamp(56px, 8vw, 96px);
   display: flex;
   flex-direction: column;
-  gap: clamp(20px, 3vw, 34px);
+  gap: clamp(22px, 3.2vw, 36px);
   opacity: 0;
-  transform: translateY(10px);
+  transform: translateY(8px);
   pointer-events: none;
-  transition: opacity 220ms var(--ease), transform 240ms var(--ease);
+  transition: opacity 180ms var(--ease), transform 200ms var(--ease);
 }
 
 body.entered .site {
@@ -256,13 +260,13 @@ body.entered .site {
   border-radius: 5px;
 }
 
-.build-target {
+.scroll-build {
   opacity: 0;
-  transform: translateY(10px);
-  transition: opacity 200ms var(--ease), transform 220ms var(--ease);
+  transform: translateY(14px);
+  transition: opacity 180ms var(--ease), transform 200ms var(--ease);
 }
 
-.build-target.constructed {
+.scroll-build.constructed {
   opacity: 1;
   transform: translateY(0);
 }
@@ -314,7 +318,7 @@ body.entered .site {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  transition: background 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease), transform 120ms var(--ease);
+  transition: background 120ms var(--ease), color 120ms var(--ease), border-color 120ms var(--ease), transform 100ms var(--ease);
 }
 
 .mono-btn:hover {
@@ -385,7 +389,7 @@ body.entered .site {
   line-height: 1.5;
 }
 
-.widget-showcase {
+.widget-showcase, .info-band {
   border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--surface);
@@ -468,7 +472,7 @@ body.entered .site {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  transition: border-color 140ms var(--ease), transform 140ms var(--ease);
+  transition: border-color 120ms var(--ease), transform 120ms var(--ease);
 }
 
 .stat-box:hover {
@@ -506,7 +510,7 @@ body.entered .site {
   gap: 12px;
 }
 
-.subpanel-head {
+.subpanel-head, .section-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -514,9 +518,14 @@ body.entered .site {
   padding-bottom: 8px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.07);
   font-family: ui-monospace, monospace;
-  font-size: 0.74rem;
+  font-size: 0.76rem;
   font-weight: 700;
   letter-spacing: 0.04em;
+}
+
+.subpanel-head h3, .section-head h2 {
+  font-size: inherit;
+  font-weight: inherit;
 }
 
 .mono-dim {
@@ -547,10 +556,6 @@ body.entered .site {
   border-radius: 999px;
 }
 
-.item-list::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.3);
-}
-
 .list-row {
   display: flex;
   align-items: center;
@@ -560,7 +565,7 @@ body.entered .site {
   border-radius: 10px;
   border: 1px solid rgba(255, 255, 255, 0.08);
   background: rgba(10, 11, 16, 0.78);
-  transition: border-color 140ms var(--ease), background 140ms var(--ease);
+  transition: border-color 120ms var(--ease), background 120ms var(--ease);
 }
 
 .list-row:hover {
@@ -629,6 +634,39 @@ body.entered .site {
   padding: 12px 6px;
 }
 
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 12px;
+}
+
+.feature-card, .faq-item {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.feature-card h3, .faq-item h3 {
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.feature-card p, .faq-item p {
+  font-size: 0.84rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.faq-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 12px;
+}
+
 .toast {
   position: fixed;
   bottom: 22px;
@@ -645,7 +683,7 @@ body.entered .site {
   padding: 9px 16px;
   border-radius: 999px;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
-  transition: opacity 160ms ease, transform 180ms var(--ease);
+  transition: opacity 140ms ease, transform 160ms var(--ease);
 }
 
 .toast.show {

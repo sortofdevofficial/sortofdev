@@ -3,7 +3,12 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>sortofdev — Live Telemetry</title>
+  <title>sortofdev — Live Server Telemetry, Voice &amp; Giveaways</title>
+  <meta name="description" content="Real-time Discord community telemetry, active giveaways, voice mute and deafen status, and recent member join timeline for sortofdev." />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:title" content="sortofdev — Live Telemetry &amp; Community Hub" />
+  <meta property="og:description" content="Live server stats, voice channel activity, mute/deafen counts, active giveaways, and member timeline." />
+  <meta property="og:type" content="website" />
   <link rel="icon" type="image/png" href="./favicon.png" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
@@ -30,19 +35,19 @@
     </div>
   </div>
 
-  <main class="site" id="site" aria-hidden="true">
-    <header class="topbar build-target" data-build="header">
+  <main class="site" id="site">
+    <header class="topbar scroll-build" data-build="header">
       <div class="brand-lockup">
-        <img class="ui-icon" id="brandIcon" src="./favicon.png" alt="sortofdev" />
+        <img class="ui-icon" id="brandIcon" src="./favicon.png" alt="sortofdev logo" />
         <span class="brand-title">sortofdev</span>
       </div>
-      <div class="top-actions">
+      <nav class="top-actions" aria-label="Primary actions">
         <button class="mono-btn" id="syncBtn" type="button">Refresh Live</button>
         <button class="mono-btn" id="replayBtn" type="button">Replay</button>
-      </div>
+      </nav>
     </header>
 
-    <section class="hero build-target" data-build="hero">
+    <section class="hero scroll-build" data-build="hero" aria-labelledby="guildTitle">
       <div class="status-pill">
         <img class="ui-icon sm" src="./favicon.png" alt="" />
         <span class="pulse-dot"></span>
@@ -53,54 +58,92 @@
         <span id="botUptime">BOT 00d 00h 00m 00s</span>
       </div>
       <h1 class="title" id="guildTitle">sortofdev</h1>
-      <p class="subtitle" id="guildSubtitle">Syncing live server activity, voice status, and giveaways...</p>
+      <p class="subtitle" id="guildSubtitle">Live community telemetry, voice channel status, mute/deafen counters, and active giveaways.</p>
     </section>
 
-    <section class="widget-showcase build-target" data-build="widget">
+    <section class="widget-showcase scroll-build" data-build="widget" aria-labelledby="widgetGuildName">
       <div class="widget-banner">
         <div class="widget-guild">
-          <img class="widget-avatar" id="widgetGuildIcon" src="./favicon.png" alt="Server Icon" />
+          <img class="widget-avatar" id="widgetGuildIcon" src="./favicon.png" alt="Community icon" />
           <div>
             <div class="widget-title-row">
-              <span class="widget-name" id="widgetGuildName">sortofdev</span>
+              <h2 class="widget-name" id="widgetGuildName">sortofdev</h2>
               <span class="badge-live" id="widgetBadge">LIVE</span>
             </div>
-            <div class="widget-sub" id="widgetMetaLine">Syncing server pulse...</div>
+            <p class="widget-sub" id="widgetMetaLine">Syncing server pulse...</p>
           </div>
         </div>
-        <div class="stat-strip">
-          <div class="stat-box"><span>MEMBERS</span><strong id="statMembers">—</strong></div>
-          <div class="stat-box"><span>VOICE</span><strong id="statVoice">—</strong></div>
-          <div class="stat-box"><span>MUTE / DEAF</span><strong id="statMuteDeaf">—</strong></div>
-          <div class="stat-box"><span>GIVEAWAYS</span><strong id="statGiveaways">—</strong></div>
-          <div class="stat-box"><span>BOOSTS</span><strong id="statBoosts">—</strong></div>
+        <div class="stat-strip" role="list" aria-label="Server metrics">
+          <div class="stat-box" role="listitem"><span>MEMBERS</span><strong id="statMembers">—</strong></div>
+          <div class="stat-box" role="listitem"><span>VOICE</span><strong id="statVoice">—</strong></div>
+          <div class="stat-box" role="listitem"><span>MUTE / DEAF</span><strong id="statMuteDeaf">—</strong></div>
+          <div class="stat-box" role="listitem"><span>GIVEAWAYS</span><strong id="statGiveaways">—</strong></div>
+          <div class="stat-box" role="listitem"><span>BOOSTS</span><strong id="statBoosts">—</strong></div>
         </div>
       </div>
 
       <div class="panels-2col">
-        <div class="subpanel">
+        <article class="subpanel" aria-labelledby="gwHeading">
           <div class="subpanel-head">
-            <span>ACTIVE GIVEAWAYS</span>
+            <h3 id="gwHeading">ACTIVE GIVEAWAYS</h3>
             <span class="mono-dim" id="gwCountLabel">0 active</span>
           </div>
           <div class="item-list" id="giveawaysList">
-            <div class="empty-note">Waiting for giveaways...</div>
+            <div class="empty-note">No active giveaways right now.</div>
           </div>
-        </div>
+        </article>
 
-        <div class="subpanel">
+        <article class="subpanel" aria-labelledby="membersHeading">
           <div class="subpanel-head">
-            <span>MEMBERS &amp; JOINED TIMELINE</span>
+            <h3 id="membersHeading">MEMBERS &amp; JOINED TIMELINE</h3>
             <span class="mono-dim" id="memberCountLabel">0 shown</span>
           </div>
           <div class="item-list" id="membersList">
-            <div class="empty-note">Waiting for members...</div>
+            <div class="empty-note">Waiting for member data...</div>
           </div>
-        </div>
+        </article>
       </div>
     </section>
 
-    <footer class="dock build-target" data-build="dock">
+    <section class="info-band scroll-build" data-build="features" aria-labelledby="highlightsHeading">
+      <div class="section-head">
+        <h2 id="highlightsHeading">Community Systems</h2>
+        <span class="mono-dim">Scroll to explore live modules</span>
+      </div>
+      <div class="feature-grid">
+        <article class="feature-card scroll-build" data-build="voice-card">
+          <h3>Voice &amp; Audio States</h3>
+          <p>Tracks active voice members alongside live mute and deafen states so the community pulse stays accurate in real time.</p>
+        </article>
+        <article class="feature-card scroll-build" data-build="gw-card">
+          <h3>Instant Giveaways</h3>
+          <p>Displays live giveaway prizes, winner counts, and end times directly from the active bot state without page reloads.</p>
+        </article>
+        <article class="feature-card scroll-build" data-build="join-card">
+          <h3>Join Timeline</h3>
+          <p>Shows recent members with avatars, display names, and join timestamps as new people enter the server.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="info-band scroll-build" data-build="faq" aria-labelledby="faqHeading">
+      <div class="section-head">
+        <h2 id="faqHeading">Quick Overview</h2>
+        <span class="mono-dim">Live status details</span>
+      </div>
+      <div class="faq-list">
+        <article class="faq-item scroll-build" data-build="faq-1">
+          <h3>How often does the live data refresh?</h3>
+          <p>Data refreshes automatically every 20 seconds and whenever you press Refresh Live.</p>
+        </article>
+        <article class="faq-item scroll-build" data-build="faq-2">
+          <h3>What do the voice indicators show?</h3>
+          <p>They show how many members are in voice channels along with how many are currently muted or deafened.</p>
+        </article>
+      </div>
+    </section>
+
+    <footer class="dock scroll-build" data-build="dock">
       <div class="dock-left">
         <img class="ui-icon sm" src="./favicon.png" alt="" />
         <span id="dockStatusText">Live Telemetry Ready</span>
