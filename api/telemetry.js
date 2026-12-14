@@ -1,7 +1,14 @@
+function normalizeUrl(raw) {
+  const trimmed = String(raw || '').trim().replace(/\/+$/, '');
+  if (!trimmed) return '';
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return `https://${trimmed}`;
+}
+
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
-  const raw = (process.env.BOT_TELEMETRY_URL || '').trim().replace(/\/+$/, '');
-  if (!raw) {
+  const base = normalizeUrl(process.env.BOT_TELEMETRY_URL);
+  if (!base) {
     return res.status(200).json({
       ok: false,
       offline: true,
@@ -9,7 +16,9 @@ export default async function handler(req, res) {
     });
   }
 
-  const candidates = raw.endsWith('/telemetry') ? [raw] : [raw, `${raw}/telemetry`];
+  const candidates = base.endsWith('/telemetry') ? [base] : [base, `${base}/telemetry`];
+  let lastDetail = 'connection failed';
+
   for (const url of candidates) {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 5000);
@@ -23,8 +32,9 @@ export default async function handler(req, res) {
       if (upstream.ok && data && typeof data === 'object' && data.ok !== false) {
         return res.status(200).json({ ...data, ok: true });
       }
-    } catch {
-      // try next candidate
+      lastDetail = `HTTP ${upstream.status}`;
+    } catch (err) {
+      lastDetail = err?.name === 'AbortError' ? 'timeout' : (err?.cause?.code || err?.message || 'network error');
     } finally {
       clearTimeout(timer);
     }
@@ -33,6 +43,6 @@ export default async function handler(req, res) {
   return res.status(200).json({
     ok: false,
     offline: true,
-    reason: 'Upstream telemetry unreachable',
+    reason: `Upstream telemetry unreachable (${lastDetail})`,
   });
 }
