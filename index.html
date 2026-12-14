@@ -10,7 +10,6 @@
 <body class="building">
   <div class="grid-bg" aria-hidden="true"></div>
   <div class="scanline" id="scanline" aria-hidden="true"></div>
-  <div class="particles" id="particles" aria-hidden="true"></div>
 
   <div class="builder-cursor" id="builderCursor" aria-hidden="true">
     <div class="cursor-pointer">
@@ -23,10 +22,8 @@
 
   <div class="welcome-stage" id="welcomeStage">
     <div class="wire-frame" id="welcomeWire">
-      <span class="corner tl"></span>
-      <span class="corner tr"></span>
-      <span class="corner bl"></span>
-      <span class="corner br"></span>
+      <span class="corner tl"></span><span class="corner tr"></span>
+      <span class="corner bl"></span><span class="corner br"></span>
       <span class="dim-badge" id="welcomeDim">220px × 56px</span>
       <button class="welcome-btn" id="welcomeBtn" type="button" disabled>Welcome</button>
     </div>
@@ -35,10 +32,11 @@
   <main class="site" id="site" aria-hidden="true">
     <header class="topbar build-target" data-build="header">
       <div class="brand-lockup">
-        <img class="ui-icon" src="./favicon.png" alt="sortofdev icon" />
+        <img class="ui-icon" src="./favicon.png" alt="sortofdev" />
         <a class="site-url" href="https://sortofdev.vercel.app/" target="_blank" rel="noopener noreferrer">sortofdev.vercel.app</a>
       </div>
       <div class="top-actions">
+        <button class="mono-btn" id="syncBtn" type="button">Sync Bot</button>
         <button class="mono-btn" id="replayBtn" type="button">Replay</button>
       </div>
     </header>
@@ -46,77 +44,43 @@
     <section class="hero build-target" data-build="hero">
       <div class="status-pill">
         <img class="ui-icon sm" src="./favicon.png" alt="" />
-        <span class="pulse-dot" id="heroDot"></span>
-        <span id="heroStatusText">PROBED</span>
+        <span class="pulse-dot"></span>
+        <span id="bridgeState">LINKING</span>
         <span class="sep">/</span>
-        <span id="liveUptime">00d 00h 00m 00s</span>
+        <span id="siteUptime">00d 00h 00m 00s</span>
       </div>
       <h1 class="title">sortofdev</h1>
-      <p class="subtitle">Discord systems, live telemetry, and minimal interfaces.</p>
+      <p class="subtitle">Direct bot status, voice telemetry, and server tools.</p>
     </section>
 
     <section class="telemetry build-target" data-build="telemetry">
-      <div class="telemetry-head">
-        <div class="telemetry-title">
-          <img class="ui-icon sm" src="./favicon.png" alt="" />
-          <span>NODE PROBE</span>
-        </div>
-        <button class="mono-btn" id="probeBtn" type="button">Probe Now</button>
-      </div>
-
       <div class="node-grid">
-        <article class="node-card" data-target="https://dbot.wisp.uno">
+        <article class="node-card" data-url="https://dbot.wisp.uno">
           <div class="node-top">
             <span class="node-endpoint">dbot.wisp.uno</span>
-            <span class="node-state" data-role="state">PROBING</span>
+            <span class="node-state" data-role="state">WAIT</span>
           </div>
           <div class="node-metrics">
             <span>RTT: <strong data-role="rtt">—</strong></span>
-            <span>UPTIME: <strong data-role="uptime">00d 00h 00m 00s</strong></span>
+            <span>UP: <strong data-role="up">00d 00h 00m 00s</strong></span>
           </div>
-          <div class="node-detail" data-role="detail">Measuring HTTPS/TCP reachability from browser...</div>
+          <div class="node-info" data-role="info">Idle</div>
           <button class="copy-chip" type="button" data-copy="dbot.wisp.uno">Copy Host</button>
         </article>
 
-        <article class="node-card" data-target="http://78.154.103.9:16354">
+        <article class="node-card" data-url="http://78.154.103.9:16354">
           <div class="node-top">
             <span class="node-endpoint">78.154.103.9:16354</span>
-            <span class="node-state" data-role="state">PROBING</span>
+            <span class="node-state" data-role="state">WAIT</span>
           </div>
           <div class="node-metrics">
             <span>RTT: <strong data-role="rtt">—</strong></span>
-            <span>UPTIME: <strong data-role="uptime">00d 00h 00m 00s</strong></span>
+            <span>UP: <strong data-role="up">00d 00h 00m 00s</strong></span>
           </div>
-          <div class="node-detail" data-role="detail">Measuring direct address reachability from browser...</div>
+          <div class="node-info" data-role="info">Idle</div>
           <button class="copy-chip" type="button" data-copy="78.154.103.9:16354">Copy IP:Port</button>
         </article>
       </div>
-    </section>
-
-    <section class="bento build-target" data-build="bento">
-      <article class="card">
-        <div class="card-head">
-          <img class="ui-icon sm" src="./favicon.png" alt="" />
-          <h2>Server Renovation</h2>
-        </div>
-        <p>Clone-and-delete channel rebuilds with protected IDs, roles, and clean server structure.</p>
-      </article>
-
-      <article class="card">
-        <div class="card-head">
-          <img class="ui-icon sm" src="./favicon.png" alt="" />
-          <h2>Vouch &amp; Ticket Suite</h2>
-        </div>
-        <p>Vouch tracking, 5-star feedback, HTML transcripts, and automated ticket lifecycle.</p>
-      </article>
-
-      <article class="card">
-        <div class="card-head">
-          <img class="ui-icon sm" src="./favicon.png" alt="" />
-          <h2>Multi-Key AI Engine</h2>
-        </div>
-        <p>Dual Gemini keys with automatic model/key failover and read-only server context.</p>
-      </article>
     </section>
 
     <footer class="dock build-target" data-build="dock">
@@ -125,8 +89,8 @@
         <span>sortofdev</span>
       </div>
       <div class="dock-actions">
-        <a class="mono-btn link-btn" href="https://sortofdev.vercel.app/" target="_blank" rel="noopener noreferrer">Website</a>
-        <button class="mono-btn" id="copyDiscordBtn" type="button">Copy Discord</button>
+        <a class="mono-btn" href="https://sortofdev.vercel.app/" target="_blank" rel="noopener noreferrer">Website</a>
+        <button class="mono-btn" id="copyDiscordBtn" type="button">Copy ID / Tag</button>
       </div>
     </footer>
   </main>

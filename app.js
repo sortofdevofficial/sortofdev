@@ -1,17 +1,12 @@
 (() => {
-  const DISCORD_HANDLE = 'sortofdev';
-  const sessionStart = Date.now();
+  const SITE_URL = 'https://sortofdev.vercel.app/';
+  const COPY_VALUE = 'sortofdev';
+  const startMs = Date.now();
 
-  // Client-side deterrents (note: determined users can still bypass client scripts)
   document.addEventListener('contextmenu', e => e.preventDefault());
   document.addEventListener('keydown', e => {
     const k = e.key.toLowerCase();
-    if (
-      e.key === 'F12' ||
-      (e.ctrlKey && e.shiftKey && ['i', 'j', 'c', 'k'].includes(k)) ||
-      (e.metaKey && e.altKey && ['i', 'j', 'c'].includes(k)) ||
-      ((e.ctrlKey || e.metaKey) && ['u', 's'].includes(k))
-    ) {
+    if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && ['i', 'j', 'c', 'k'].includes(k)) || ((e.ctrlKey || e.metaKey) && ['u', 's'].includes(k))) {
       e.preventDefault();
     }
   });
@@ -23,216 +18,167 @@
   const welcomeBtn = document.getElementById('welcomeBtn');
   const scanline = document.getElementById('scanline');
   const siteEl = document.getElementById('site');
+  const syncBtn = document.getElementById('syncBtn');
   const replayBtn = document.getElementById('replayBtn');
-  const probeBtn = document.getElementById('probeBtn');
   const copyDiscordBtn = document.getElementById('copyDiscordBtn');
   const toastEl = document.getElementById('toast');
-  const liveUptimeEl = document.getElementById('liveUptime');
-  const heroStatusText = document.getElementById('heroStatusText');
+  const siteUptimeEl = document.getElementById('siteUptime');
+  const bridgeStateEl = document.getElementById('bridgeState');
 
   const wait = ms => new Promise(r => setTimeout(r, ms));
+  const fmt = ms => {
+    const s = Math.max(0, Math.floor(ms / 1000));
+    const p = n => String(n).padStart(2, '0');
+    return `${p(Math.floor(s / 86400))}d ${p(Math.floor((s % 86400) / 3600))}h ${p(Math.floor((s % 3600) / 60))}m ${p(s % 60)}s`;
+  };
 
-  function showToast(msg) {
+  function toast(msg) {
     toastEl.textContent = msg;
     toastEl.classList.add('show');
-    clearTimeout(showToast._t);
-    showToast._t = setTimeout(() => toastEl.classList.remove('show'), 1800);
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => toastEl.classList.remove('show'), 1600);
   }
 
-  async function copyText(text, label) {
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      ta.remove();
-    }
-    showToast(`${label} copied`);
+  async function copy(val) {
+    try { await navigator.clipboard.writeText(val); } catch {}
+    toast(`Copied: ${val}`);
   }
 
-  function spawnSparks(x, y, count = 14) {
-    for (let i = 0; i < count; i++) {
+  function sparks(x, y, n = 12) {
+    for (let i = 0; i < n; i++) {
       const sp = document.createElement('span');
       sp.className = 'spark';
-      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
-      const dist = 26 + Math.random() * 44;
-      sp.style.left = `${x}px`;
-      sp.style.top = `${y}px`;
-      sp.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
-      sp.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
+      const a = (Math.PI * 2 * i) / n;
+      const d = 24 + Math.random() * 38;
+      sp.style.left = `${x}px`; sp.style.top = `${y}px`;
+      sp.style.setProperty('--dx', `${Math.cos(a) * d}px`);
+      sp.style.setProperty('--dy', `${Math.sin(a) * d}px`);
       document.body.appendChild(sp);
-      setTimeout(() => sp.remove(), 660);
+      setTimeout(() => sp.remove(), 620);
     }
   }
 
-  function moveCursorTo(x, y, tagText = 'sortofdev') {
-    cursorTag.textContent = tagText;
+  function moveCursor(x, y, tag = 'sortofdev') {
+    cursorTag.textContent = tag;
     cursorEl.style.opacity = '1';
     cursorEl.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
   }
 
-  async function tapCursor(x, y, tagText) {
-    moveCursorTo(x, y, tagText);
-    await wait(240);
+  async function tapCursor(x, y, tag) {
+    moveCursor(x, y, tag);
+    await wait(220);
     cursorEl.classList.add('snapping');
-    spawnSparks(x, y, 10);
-    await wait(160);
+    sparks(x, y, 8);
+    await wait(140);
     cursorEl.classList.remove('snapping');
   }
 
-  function formatDuration(ms) {
-    const totalSec = Math.max(0, Math.floor(ms / 1000));
-    const d = Math.floor(totalSec / 86400);
-    const h = Math.floor((totalSec % 86400) / 3600);
-    const m = Math.floor((totalSec % 3600) / 60);
-    const s = totalSec % 60;
-    const p = n => String(n).padStart(2, '0');
-    return `${p(d)}d ${p(h)}h ${p(m)}m ${p(s)}s`;
-  }
-
-  const nodeState = {
-    'https://dbot.wisp.uno': { since: Date.now(), lastUp: null },
-    'http://78.154.103.9:16354': { since: Date.now(), lastUp: null },
+  const nodeMeta = {
+    'https://dbot.wisp.uno': { since: Date.now() },
+    'http://78.154.103.9:16354': { since: Date.now() },
   };
 
-  async function probeEndpoint(url) {
-    const start = performance.now();
+  async function pingBot(url) {
+    const t0 = performance.now();
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 4500);
+    const id = setTimeout(() => ctrl.abort(), 4000);
     try {
-      await fetch(url, { mode: 'no-cors', cache: 'no-store', signal: ctrl.signal });
-      const rtt = Math.round(performance.now() - start);
-      nodeState[url].lastUp = Date.now();
-      return { ok: true, rtt, detail: 'Reachable via browser fetch (opaque response)' };
-    } catch (err) {
-      const rtt = Math.round(performance.now() - start);
-      const isTimeout = err?.name === 'AbortError';
-      return {
-        ok: false,
-        rtt: isTimeout ? null : rtt,
-        detail: isTimeout
-          ? 'Timed out from browser (port/host filtered or unreachable)'
-          : 'Blocked/unreachable from browser (CORS, TLS/port, or offline)',
-      };
-    } finally {
-      clearTimeout(timer);
-    }
+      const res = await fetch(url, { cache: 'no-store', signal: ctrl.signal });
+      const rtt = Math.round(performance.now() - t0);
+      let info = 'OK';
+      if (res.headers.get('content-type')?.includes('application/json')) {
+        const j = await res.json().catch(() => null);
+        if (j?.ok) info = `guilds:${j.guilds} members:${j.members} vc:${j.voice}`;
+      }
+      return { up: true, rtt, info };
+    } catch {
+      try {
+        await fetch(url, { mode: 'no-cors', cache: 'no-store', signal: ctrl.signal });
+        return { up: true, rtt: Math.round(performance.now() - t0), info: 'Reachable' };
+      } catch (e) {
+        return { up: false, rtt: e?.name === 'AbortError' ? null : Math.round(performance.now() - t0), info: 'Unreachable' };
+      }
+    } finally { clearTimeout(id); }
   }
 
-  function updateUptimes() {
-    const sessionUptime = formatDuration(Date.now() - sessionStart);
-    liveUptimeEl.textContent = sessionUptime;
-    document.querySelectorAll('.node-card').forEach(card => {
-      const url = card.dataset.target;
-      const st = nodeState[url];
-      const el = card.querySelector('[data-role="uptime"]');
-      if (el && st) el.textContent = formatDuration(Date.now() - st.since);
-    });
-  }
-
-  async function runProbes() {
+  async function syncAll() {
     const cards = [...document.querySelectorAll('.node-card')];
-    let anyOk = false;
-
-    for (const card of cards) {
-      const url = card.dataset.target;
-      const stateEl = card.querySelector('[data-role="state"]');
-      const rttEl = card.querySelector('[data-role="rtt"]');
-      const detailEl = card.querySelector('[data-role="detail"]');
-      stateEl.textContent = 'PROBING';
-      detailEl.textContent = 'Probing from current browser...';
-
-      const res = await probeEndpoint(url);
-      if (res.ok) anyOk = true;
-      stateEl.textContent = res.ok ? 'RESPONDED' : 'NO REPLY';
-      rttEl.textContent = res.rtt != null ? `${res.rtt} ms` : 'timeout';
-      detailEl.textContent = res.detail;
+    let anyUp = false;
+    for (const c of cards) {
+      const url = c.dataset.url;
+      c.querySelector('[data-role="state"]').textContent = 'PING';
+      const r = await pingBot(url);
+      if (r.up) anyUp = true;
+      c.querySelector('[data-role="state"]').textContent = r.up ? 'ONLINE' : 'OFFLINE';
+      c.querySelector('[data-role="rtt"]').textContent = r.rtt != null ? `${r.rtt}ms` : '—';
+      c.querySelector('[data-role="info"]').textContent = r.info;
     }
-
-    heroStatusText.textContent = anyOk ? 'NODE LIVE' : 'NODE CHECKED';
+    bridgeStateEl.textContent = anyUp ? 'CONNECTED' : 'STANDBY';
+    fetch(`${SITE_URL}?sync=${Date.now()}`, { mode: 'no-cors', cache: 'no-store' }).catch(() => {});
   }
 
-  let seqId = 0;
-
-  async function runWelcomeBuild() {
-    const id = ++seqId;
+  let runId = 0;
+  async function runBuild() {
+    const id = ++runId;
     document.body.classList.remove('entered');
-    document.body.classList.add('building');
     siteEl.setAttribute('aria-hidden', 'true');
     welcomeBtn.disabled = true;
     welcomeBtn.classList.remove('built', 'tapped');
     welcomeWire.classList.remove('active');
-
     document.querySelectorAll('.build-target').forEach(el => el.classList.remove('constructed'));
 
     const rect = welcomeWire.getBoundingClientRect();
     welcomeDim.textContent = `${Math.round(rect.width)}px × ${Math.round(rect.height)}px`;
-
-    moveCursorTo(window.innerWidth * 0.2, window.innerHeight * 0.25, 'init');
-    await wait(260);
-    if (id !== seqId) return;
 
     welcomeWire.classList.add('active');
     await tapCursor(rect.left, rect.top, 'tl');
     await tapCursor(rect.right, rect.top, 'tr');
     await tapCursor(rect.right, rect.bottom, 'br');
     await tapCursor(rect.left, rect.bottom, 'bl');
-    if (id !== seqId) return;
+    if (id !== runId) return;
 
     welcomeBtn.classList.add('built');
     welcomeBtn.disabled = false;
-    scanline.classList.remove('sweep');
-    void scanline.offsetWidth;
-    scanline.classList.add('sweep');
-
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-    moveCursorTo(cx, cy, 'Welcome');
-    await wait(360);
-    if (id !== seqId) return;
-
+    scanline.classList.remove('sweep'); void scanline.offsetWidth; scanline.classList.add('sweep');
+    moveCursor(rect.left + rect.width / 2, rect.top + rect.height / 2, 'Welcome');
+    await wait(320);
+    if (id !== runId) return;
     cursorEl.style.opacity = '0';
   }
 
-  async function enterSite() {
+  async function enter() {
     if (welcomeBtn.disabled) return;
     welcomeBtn.classList.add('tapped');
     const r = welcomeBtn.getBoundingClientRect();
-    spawnSparks(r.left + r.width / 2, r.top + r.height / 2, 18);
-    await wait(160);
-
+    sparks(r.left + r.width / 2, r.top + r.height / 2, 16);
+    await wait(140);
     document.body.classList.add('entered');
     siteEl.setAttribute('aria-hidden', 'false');
 
-    const targets = [...document.querySelectorAll('.build-target')];
-    for (const el of targets) {
-      await wait(130);
+    for (const el of document.querySelectorAll('.build-target')) {
+      await wait(120);
       el.classList.add('constructed');
-      const box = el.getBoundingClientRect();
-      moveCursorTo(Math.min(window.innerWidth - 40, box.left + 44), Math.min(window.innerHeight - 40, box.top + 18), el.dataset.build);
+      const b = el.getBoundingClientRect();
+      moveCursor(Math.min(window.innerWidth - 40, b.left + 40), Math.min(window.innerHeight - 40, b.top + 16), el.dataset.build);
     }
-
-    await wait(320);
+    await wait(280);
     cursorEl.style.opacity = '0';
-    runProbes();
+    syncAll();
   }
 
-  welcomeBtn.addEventListener('click', enterSite);
-  replayBtn.addEventListener('click', runWelcomeBuild);
-  probeBtn.addEventListener('click', runProbes);
-  copyDiscordBtn.addEventListener('click', () => copyText(DISCORD_HANDLE, 'Discord'));
+  welcomeBtn.addEventListener('click', enter);
+  replayBtn.addEventListener('click', runBuild);
+  syncBtn.addEventListener('click', syncAll);
+  copyDiscordBtn.addEventListener('click', () => copy(COPY_VALUE));
+  document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => copy(b.dataset.copy)));
 
-  document.querySelectorAll('[data-copy]').forEach(btn => {
-    btn.addEventListener('click', () => copyText(btn.dataset.copy, btn.dataset.copy));
-  });
-
-  updateUptimes();
-  setInterval(updateUptimes, 1000);
-  setInterval(runProbes, 30000);
-  runWelcomeBuild();
+  setInterval(() => {
+    siteUptimeEl.textContent = fmt(Date.now() - startMs);
+    document.querySelectorAll('.node-card').forEach(c => {
+      const m = nodeMeta[c.dataset.url];
+      if (m) c.querySelector('[data-role="up"]').textContent = fmt(Date.now() - m.since);
+    });
+  }, 1000);
+  setInterval(syncAll, 30000);
+  runBuild();
 })();
