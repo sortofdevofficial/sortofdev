@@ -3,12 +3,13 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>sortofdev</title>
+  <title>sortofdev — Live Telemetry</title>
   <link rel="icon" type="image/png" href="./favicon.png" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body class="building">
   <div class="grid-bg" aria-hidden="true"></div>
+  <div class="ambient-glow" aria-hidden="true"></div>
   <div class="scanline" id="scanline" aria-hidden="true"></div>
 
   <div class="builder-cursor" id="builderCursor" aria-hidden="true">
@@ -32,11 +33,11 @@
   <main class="site" id="site" aria-hidden="true">
     <header class="topbar build-target" data-build="header">
       <div class="brand-lockup">
-        <img class="ui-icon" src="./favicon.png" alt="sortofdev" />
-        <a class="site-url" href="https://sortofdev.vercel.app/" target="_blank" rel="noopener noreferrer">sortofdev.vercel.app</a>
+        <img class="ui-icon" id="brandIcon" src="./favicon.png" alt="sortofdev" />
+        <span class="brand-title">sortofdev</span>
       </div>
       <div class="top-actions">
-        <button class="mono-btn" id="syncBtn" type="button">Sync Live</button>
+        <button class="mono-btn" id="syncBtn" type="button">Refresh Live</button>
         <button class="mono-btn" id="replayBtn" type="button">Replay</button>
       </div>
     </header>
@@ -48,50 +49,64 @@
         <span id="bridgeState">SYNCING</span>
         <span class="sep">/</span>
         <span id="siteUptime">00d 00h 00m 00s</span>
+        <span class="sep">/</span>
+        <span id="botUptime">BOT 00d 00h 00m 00s</span>
       </div>
       <h1 class="title" id="guildTitle">sortofdev</h1>
-      <p class="subtitle" id="guildSubtitle">Live guild telemetry from Discord widget and bot bridge.</p>
+      <p class="subtitle" id="guildSubtitle">Connecting live server activity, voice status, and giveaways...</p>
     </section>
 
-    <section class="telemetry build-target" data-build="telemetry">
-      <div class="node-grid">
-        <article class="node-card" data-kind="widget" data-url="https://discord.com/api/guilds/1503297362246897694/widget.json">
-          <div class="node-top">
-            <span class="node-endpoint">discord.com/.../1503297362246897694/widget.json</span>
-            <span class="node-state" data-role="state">WAIT</span>
+    <section class="widget-showcase build-target" data-build="widget">
+      <div class="widget-banner">
+        <div class="widget-guild">
+          <img class="widget-avatar" id="widgetGuildIcon" src="./favicon.png" alt="Server Icon" />
+          <div>
+            <div class="widget-title-row">
+              <span class="widget-name" id="widgetGuildName">sortofdev</span>
+              <span class="badge-live" id="widgetBadge">LIVE</span>
+            </div>
+            <div class="widget-sub" id="widgetMetaLine">Syncing server pulse...</div>
           </div>
-          <div class="node-metrics">
-            <span>RTT: <strong data-role="rtt">—</strong></span>
-            <span>ONLINE: <strong data-role="online">—</strong></span>
-            <span>VC: <strong data-role="vc">—</strong></span>
-          </div>
-          <div class="node-info" data-role="info">Idle</div>
-          <button class="copy-chip" type="button" data-copy="https://discord.com/api/guilds/1503297362246897694/widget.json">Copy Widget URL</button>
-        </article>
+        </div>
+        <div class="stat-strip">
+          <div class="stat-box"><span>MEMBERS</span><strong id="statMembers">—</strong></div>
+          <div class="stat-box"><span>VOICE</span><strong id="statVoice">—</strong></div>
+          <div class="stat-box"><span>MUTE / DEAF</span><strong id="statMuteDeaf">—</strong></div>
+          <div class="stat-box"><span>GIVEAWAYS</span><strong id="statGiveaways">—</strong></div>
+          <div class="stat-box"><span>BOOSTS</span><strong id="statBoosts">—</strong></div>
+        </div>
+      </div>
 
-        <article class="node-card" data-kind="bridge" data-url="https://dbot.wisp.uno">
-          <div class="node-top">
-            <span class="node-endpoint">dbot.wisp.uno</span>
-            <span class="node-state" data-role="state">WAIT</span>
+      <div class="panels-2col">
+        <div class="subpanel">
+          <div class="subpanel-head">
+            <span>ACTIVE GIVEAWAYS</span>
+            <span class="mono-dim" id="gwCountLabel">0 active</span>
           </div>
-          <div class="node-metrics">
-            <span>RTT: <strong data-role="rtt">—</strong></span>
-            <span>UP: <strong data-role="up">00d 00h 00m 00s</strong></span>
+          <div class="item-list" id="giveawaysList">
+            <div class="empty-note">Waiting for giveaways...</div>
           </div>
-          <div class="node-info" data-role="info">Idle</div>
-          <button class="copy-chip" type="button" data-copy="https://dbot.wisp.uno">Copy Host</button>
-        </article>
+        </div>
+
+        <div class="subpanel">
+          <div class="subpanel-head">
+            <span>MEMBERS &amp; JOINED TIMELINE</span>
+            <span class="mono-dim" id="memberCountLabel">0 shown</span>
+          </div>
+          <div class="item-list" id="membersList">
+            <div class="empty-note">Waiting for members...</div>
+          </div>
+        </div>
       </div>
     </section>
 
     <footer class="dock build-target" data-build="dock">
       <div class="dock-left">
         <img class="ui-icon sm" src="./favicon.png" alt="" />
-        <span>1503297362246897694</span>
+        <span id="dockStatusText">Live Telemetry Ready</span>
       </div>
       <div class="dock-actions">
-        <a class="mono-btn" id="inviteLink" href="https://sortofdev.vercel.app/" target="_blank" rel="noopener noreferrer">Website</a>
-        <button class="mono-btn" id="copyIdBtn" type="button">Copy Guild ID</button>
+        <a class="mono-btn is-hidden" id="inviteLink" href="#" target="_blank" rel="noopener noreferrer">Join Server</a>
       </div>
     </footer>
   </main>

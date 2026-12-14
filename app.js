@@ -1,8 +1,21 @@
 (() => {
-  const GUILD_ID = '1503297362246897694';
-  const WIDGET_URL = `https://discord.com/api/guilds/${GUILD_ID}/widget.json`;
+  const BRIDGE_URL = 'https://dbot.wisp.uno';
+  const FALLBACK_AVATAR = './favicon.png';
   const pageLoadedAt = Date.now();
   let bridgeOnlineSince = null;
+
+  document.addEventListener('contextmenu', e => e.preventDefault());
+  document.addEventListener('dragstart', e => e.preventDefault());
+  document.addEventListener('keydown', e => {
+    const k = e.key.toLowerCase();
+    if (
+      e.key === 'F12' ||
+      (e.ctrlKey && e.shiftKey && ['i', 'j', 'c', 'k'].includes(k)) ||
+      ((e.ctrlKey || e.metaKey) && ['u', 's'].includes(k))
+    ) {
+      e.preventDefault();
+    }
+  });
 
   const cursorEl = document.getElementById('builderCursor');
   const cursorTag = document.getElementById('cursorTag');
@@ -13,13 +26,26 @@
   const siteEl = document.getElementById('site');
   const syncBtn = document.getElementById('syncBtn');
   const replayBtn = document.getElementById('replayBtn');
-  const copyIdBtn = document.getElementById('copyIdBtn');
   const inviteLink = document.getElementById('inviteLink');
   const guildTitleEl = document.getElementById('guildTitle');
   const guildSubtitleEl = document.getElementById('guildSubtitle');
+  const widgetGuildIcon = document.getElementById('widgetGuildIcon');
+  const widgetGuildName = document.getElementById('widgetGuildName');
+  const widgetMetaLine = document.getElementById('widgetMetaLine');
+  const statMembers = document.getElementById('statMembers');
+  const statVoice = document.getElementById('statVoice');
+  const statMuteDeaf = document.getElementById('statMuteDeaf');
+  const statGiveaways = document.getElementById('statGiveaways');
+  const statBoosts = document.getElementById('statBoosts');
+  const gwCountLabel = document.getElementById('gwCountLabel');
+  const giveawaysList = document.getElementById('giveawaysList');
+  const memberCountLabel = document.getElementById('memberCountLabel');
+  const membersList = document.getElementById('membersList');
   const toastEl = document.getElementById('toast');
   const siteUptimeEl = document.getElementById('siteUptime');
+  const botUptimeEl = document.getElementById('botUptime');
   const bridgeStateEl = document.getElementById('bridgeState');
+  const dockStatusText = document.getElementById('dockStatusText');
 
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const fmtDuration = ms => {
@@ -27,6 +53,14 @@
     const p = n => String(n).padStart(2, '0');
     return `${p(Math.floor(s / 86400))}d ${p(Math.floor((s % 86400) / 3600))}h ${p(Math.floor((s % 3600) / 60))}m ${p(s % 60)}s`;
   };
+  const fmtJoined = ts => {
+    if (!ts) return 'joined recently';
+    const d = new Date(ts);
+    return `joined ${d.toLocaleDateString()} ${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+  };
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
 
   function toast(msg) {
     toastEl.textContent = msg;
@@ -35,18 +69,14 @@
     toast._t = setTimeout(() => toastEl.classList.remove('show'), 1600);
   }
 
-  async function copy(val) {
-    try { await navigator.clipboard.writeText(val); } catch {}
-    toast(`Copied: ${val}`);
-  }
-
   function sparks(x, y, n = 12) {
     for (let i = 0; i < n; i++) {
       const sp = document.createElement('span');
       sp.className = 'spark';
       const a = (Math.PI * 2 * i) / n;
       const d = 24 + Math.random() * 38;
-      sp.style.left = `${x}px`; sp.style.top = `${y}px`;
+      sp.style.left = `${x}px`;
+      sp.style.top = `${y}px`;
       sp.style.setProperty('--dx', `${Math.cos(a) * d}px`);
       sp.style.setProperty('--dy', `${Math.sin(a) * d}px`);
       document.body.appendChild(sp);
@@ -69,72 +99,80 @@
     cursorEl.classList.remove('snapping');
   }
 
-  async function fetchWidget(card) {
-    const t0 = performance.now();
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 4500);
-    try {
-      const res = await fetch(WIDGET_URL, { cache: 'no-store', signal: ctrl.signal });
-      const rtt = Math.round(performance.now() - t0);
-      if (!res.ok) {
-        card.querySelector('[data-role="state"]').textContent = `HTTP ${res.status}`;
-        card.querySelector('[data-role="rtt"]').textContent = `${rtt}ms`;
-        card.querySelector('[data-role="info"]').textContent = res.status === 404 ? 'Widget disabled in server settings' : `Request failed (${res.status})`;
-        return false;
-      }
-      const data = await res.json();
-      const members = Array.isArray(data.members) ? data.members : [];
-      const inVc = members.filter(m => Boolean(m.channel_id)).length;
-      const onlineCount = typeof data.presence_count === 'number' ? data.presence_count : members.length;
+  function renderGiveaways(gw) {
+    const active = Array.isArray(gw?.active) ? gw.active : [];
+    const count = typeof gw?.activeCount === 'number' ? gw.activeCount : active.length;
+    statGiveaways.textContent = String(count);
+    gwCountLabel.textContent = `${count} active`;
 
-      if (data.name) guildTitleEl.textContent = data.name;
-      guildSubtitleEl.textContent = `${onlineCount} online • ${inVc} in voice • ${data.channels?.length || 0} channels`;
-      if (data.instant_invite) inviteLink.href = data.instant_invite;
-
-      card.querySelector('[data-role="state"]').textContent = 'LIVE';
-      card.querySelector('[data-role="rtt"]').textContent = `${rtt}ms`;
-      card.querySelector('[data-role="online"]').textContent = String(onlineCount);
-      card.querySelector('[data-role="vc"]').textContent = String(inVc);
-      card.querySelector('[data-role="info"]').textContent = members.length ? `Synced ${members.length} visible members` : 'Widget active (no visible members)';
-      return true;
-    } catch (err) {
-      const rtt = Math.round(performance.now() - t0);
-      card.querySelector('[data-role="state"]').textContent = 'OFFLINE';
-      card.querySelector('[data-role="rtt"]').textContent = err?.name === 'AbortError' ? 'TIMEOUT' : `${rtt}ms`;
-      card.querySelector('[data-role="info"]').textContent = 'Could not reach Discord widget endpoint';
-      return false;
-    } finally {
-      clearTimeout(timer);
+    if (!active.length) {
+      giveawaysList.innerHTML = '<div class="empty-note">No active giveaways right now.</div>';
+      return;
     }
+
+    giveawaysList.innerHTML = active.map(g => {
+      const endsText = g.endsAt
+        ? `ends ${new Date(g.endsAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+        : 'active';
+      return `
+        <div class="list-row">
+          <div class="member-meta">
+            <span class="member-name">${esc(g.prize)}</span>
+            <span class="member-sub">${esc(endsText)} • ${Number(g.winners || 1)} winner(s)</span>
+          </div>
+          <span class="pill-tag">LIVE</span>
+        </div>`;
+    }).join('');
   }
 
-  async function fetchBridge(card) {
-    const url = card.dataset.url;
-    const t0 = performance.now();
+  function renderMembers(bridgeData) {
+    const recentMembers = Array.isArray(bridgeData?.guild?.recentMembers) ? bridgeData.guild.recentMembers : [];
+    const vcMembers = Array.isArray(bridgeData?.guild?.vcMembers) ? bridgeData.guild.vcMembers : [];
+
+    const rows = recentMembers.map(m => {
+      const vc = vcMembers.find(v => v.id === m.id);
+      const tag = vc
+        ? `VC${vc.muted ? ' • MUTE' : ''}${vc.deafened ? ' • DEAF' : ''}`
+        : esc(m.status || 'member');
+      return {
+        name: m.username || 'Member',
+        avatar: m.avatar || FALLBACK_AVATAR,
+        sub: fmtJoined(m.joinedAt),
+        tag,
+      };
+    });
+
+    memberCountLabel.textContent = `${rows.length} shown`;
+    if (!rows.length) {
+      membersList.innerHTML = '<div class="empty-note">No member entries available right now.</div>';
+      return;
+    }
+
+    membersList.innerHTML = rows.map(r => `
+      <div class="list-row">
+        <div class="user-left">
+          <img class="member-ava" src="${esc(r.avatar)}" alt="${esc(r.name)}" onerror="this.src='${FALLBACK_AVATAR}'" />
+          <div class="member-meta">
+            <span class="member-name">${esc(r.name)}</span>
+            <span class="member-sub">${esc(r.sub)}</span>
+          </div>
+        </div>
+        <span class="pill-tag">${esc(r.tag)}</span>
+      </div>`).join('');
+  }
+
+  async function fetchBridge() {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 4500);
     try {
-      const res = await fetch(url, { cache: 'no-store', signal: ctrl.signal });
-      const rtt = Math.round(performance.now() - t0);
-      let info = `HTTP ${res.status}`;
-      if (res.ok && res.headers.get('content-type')?.includes('application/json')) {
-        const j = await res.json().catch(() => null);
-        if (j?.ok) {
-          info = `guilds:${j.guilds} members:${j.members} vc:${j.voice}`;
-          if (typeof j.uptimeSec === 'number') bridgeOnlineSince = Date.now() - j.uptimeSec * 1000;
-        }
-      }
-      if (!bridgeOnlineSince) bridgeOnlineSince = Date.now();
-      card.querySelector('[data-role="state"]').textContent = res.ok ? 'ONLINE' : `HTTP ${res.status}`;
-      card.querySelector('[data-role="rtt"]').textContent = `${rtt}ms`;
-      card.querySelector('[data-role="info"]').textContent = info;
-      return res.ok;
-    } catch (err) {
-      const rtt = Math.round(performance.now() - t0);
-      card.querySelector('[data-role="state"]').textContent = 'OFFLINE';
-      card.querySelector('[data-role="rtt"]').textContent = err?.name === 'AbortError' ? 'TIMEOUT' : `${rtt}ms`;
-      card.querySelector('[data-role="info"]').textContent = 'Bridge endpoint unreachable';
-      return false;
+      const res = await fetch(BRIDGE_URL, { cache: 'no-store', signal: ctrl.signal });
+      if (!res.ok) return null;
+      const j = await res.json().catch(() => null);
+      if (!j?.ok) return null;
+      if (typeof j.uptimeSec === 'number') bridgeOnlineSince = Date.now() - j.uptimeSec * 1000;
+      return j;
+    } catch {
+      return null;
     } finally {
       clearTimeout(timer);
     }
@@ -142,13 +180,48 @@
 
   async function syncAll() {
     bridgeStateEl.textContent = 'SYNCING';
-    const wCard = document.querySelector('[data-kind="widget"]');
-    const bCard = document.querySelector('[data-kind="bridge"]');
-    const [wOk, bOk] = await Promise.all([
-      wCard ? fetchWidget(wCard) : Promise.resolve(false),
-      bCard ? fetchBridge(bCard) : Promise.resolve(false),
-    ]);
-    bridgeStateEl.textContent = wOk || bOk ? 'LIVE' : 'OFFLINE';
+    const data = await fetchBridge();
+    const g = data?.guild;
+
+    if (g?.icon) widgetGuildIcon.src = g.icon;
+    if (g?.name) {
+      widgetGuildName.textContent = g.name;
+      guildTitleEl.textContent = g.name;
+    }
+
+    const membersVal = g?.memberCount ?? '—';
+    const vcVal = g?.voiceCount ?? '—';
+    const muteVal = g?.muted ?? 0;
+    const deafVal = g?.deafened ?? 0;
+    const boostsVal = g?.boosts ?? '—';
+    const gwCount = data?.giveaways?.activeCount ?? 0;
+
+    statMembers.textContent = String(membersVal);
+    statVoice.textContent = String(vcVal);
+    statMuteDeaf.textContent = `${muteVal} / ${deafVal}`;
+    statBoosts.textContent = String(boostsVal);
+
+    if (g?.inviteUrl) {
+      inviteLink.href = g.inviteUrl;
+      inviteLink.classList.remove('is-hidden');
+    } else {
+      inviteLink.classList.add('is-hidden');
+    }
+
+    if (data) {
+      widgetMetaLine.textContent = `${data.botUsername ? `Bot: ${data.botUsername} • ` : ''}Updated ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
+      guildSubtitleEl.textContent = `${membersVal} members • ${vcVal} in voice • ${gwCount} active giveaways`;
+      bridgeStateEl.textContent = 'LIVE';
+      dockStatusText.textContent = 'Connected to live bot telemetry';
+    } else {
+      widgetMetaLine.textContent = 'Telemetry currently offline';
+      guildSubtitleEl.textContent = 'Waiting for live bot telemetry...';
+      bridgeStateEl.textContent = 'OFFLINE';
+      dockStatusText.textContent = 'Waiting for telemetry connection';
+    }
+
+    renderGiveaways(data?.giveaways);
+    renderMembers(data);
   }
 
   let runId = 0;
@@ -173,7 +246,9 @@
 
     welcomeBtn.classList.add('built');
     welcomeBtn.disabled = false;
-    scanline.classList.remove('sweep'); void scanline.offsetWidth; scanline.classList.add('sweep');
+    scanline.classList.remove('sweep');
+    void scanline.offsetWidth;
+    scanline.classList.add('sweep');
     moveCursor(rect.left + rect.width / 2, rect.top + rect.height / 2, 'Welcome');
     await wait(300);
     if (id !== runId) return;
@@ -193,7 +268,11 @@
       await wait(110);
       el.classList.add('constructed');
       const b = el.getBoundingClientRect();
-      moveCursor(Math.min(window.innerWidth - 40, b.left + 40), Math.min(window.innerHeight - 40, b.top + 16), el.dataset.build);
+      moveCursor(
+        Math.min(window.innerWidth - 40, b.left + 40),
+        Math.min(window.innerHeight - 40, b.top + 16),
+        el.dataset.build
+      );
     }
     await wait(240);
     cursorEl.style.opacity = '0';
@@ -201,17 +280,20 @@
   }
 
   welcomeBtn.addEventListener('click', enter);
-  replayBtn.addEventListener('click', runBuild);
-  syncBtn.addEventListener('click', syncAll);
-  copyIdBtn.addEventListener('click', () => copy(GUILD_ID));
-  document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => copy(b.dataset.copy)));
+  replayBtn.addEventListener('click', () => {
+    runBuild();
+    toast('Replaying intro');
+  });
+  syncBtn.addEventListener('click', () => {
+    syncAll();
+    toast('Refreshing live data');
+  });
 
   setInterval(() => {
     siteUptimeEl.textContent = fmtDuration(Date.now() - pageLoadedAt);
-    const upEl = document.querySelector('[data-kind="bridge"] [data-role="up"]');
-    if (upEl) upEl.textContent = bridgeOnlineSince ? fmtDuration(Date.now() - bridgeOnlineSince) : '00d 00h 00m 00s';
+    botUptimeEl.textContent = `BOT ${bridgeOnlineSince ? fmtDuration(Date.now() - bridgeOnlineSince) : '00d 00h 00m 00s'}`;
   }, 1000);
 
-  setInterval(syncAll, 30000);
+  setInterval(syncAll, 20000);
   runBuild();
 })();
