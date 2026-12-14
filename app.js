@@ -1,15 +1,8 @@
 (() => {
-  const SITE_URL = 'https://sortofdev.vercel.app/';
-  const COPY_VALUE = 'sortofdev';
-  const startMs = Date.now();
-
-  document.addEventListener('contextmenu', e => e.preventDefault());
-  document.addEventListener('keydown', e => {
-    const k = e.key.toLowerCase();
-    if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && ['i', 'j', 'c', 'k'].includes(k)) || ((e.ctrlKey || e.metaKey) && ['u', 's'].includes(k))) {
-      e.preventDefault();
-    }
-  });
+  const GUILD_ID = '1503297362246897694';
+  const WIDGET_URL = `https://discord.com/api/guilds/${GUILD_ID}/widget.json`;
+  const pageLoadedAt = Date.now();
+  let bridgeOnlineSince = null;
 
   const cursorEl = document.getElementById('builderCursor');
   const cursorTag = document.getElementById('cursorTag');
@@ -20,13 +13,16 @@
   const siteEl = document.getElementById('site');
   const syncBtn = document.getElementById('syncBtn');
   const replayBtn = document.getElementById('replayBtn');
-  const copyDiscordBtn = document.getElementById('copyDiscordBtn');
+  const copyIdBtn = document.getElementById('copyIdBtn');
+  const inviteLink = document.getElementById('inviteLink');
+  const guildTitleEl = document.getElementById('guildTitle');
+  const guildSubtitleEl = document.getElementById('guildSubtitle');
   const toastEl = document.getElementById('toast');
   const siteUptimeEl = document.getElementById('siteUptime');
   const bridgeStateEl = document.getElementById('bridgeState');
 
   const wait = ms => new Promise(r => setTimeout(r, ms));
-  const fmt = ms => {
+  const fmtDuration = ms => {
     const s = Math.max(0, Math.floor(ms / 1000));
     const p = n => String(n).padStart(2, '0');
     return `${p(Math.floor(s / 86400))}d ${p(Math.floor((s % 86400) / 3600))}h ${p(Math.floor((s % 3600) / 60))}m ${p(s % 60)}s`;
@@ -66,55 +62,93 @@
 
   async function tapCursor(x, y, tag) {
     moveCursor(x, y, tag);
-    await wait(220);
+    await wait(200);
     cursorEl.classList.add('snapping');
     sparks(x, y, 8);
-    await wait(140);
+    await wait(130);
     cursorEl.classList.remove('snapping');
   }
 
-  const nodeMeta = {
-    'https://dbot.wisp.uno': { since: Date.now() },
-    'http://78.154.103.9:16354': { since: Date.now() },
-  };
-
-  async function pingBot(url) {
+  async function fetchWidget(card) {
     const t0 = performance.now();
     const ctrl = new AbortController();
-    const id = setTimeout(() => ctrl.abort(), 4000);
+    const timer = setTimeout(() => ctrl.abort(), 4500);
+    try {
+      const res = await fetch(WIDGET_URL, { cache: 'no-store', signal: ctrl.signal });
+      const rtt = Math.round(performance.now() - t0);
+      if (!res.ok) {
+        card.querySelector('[data-role="state"]').textContent = `HTTP ${res.status}`;
+        card.querySelector('[data-role="rtt"]').textContent = `${rtt}ms`;
+        card.querySelector('[data-role="info"]').textContent = res.status === 404 ? 'Widget disabled in server settings' : `Request failed (${res.status})`;
+        return false;
+      }
+      const data = await res.json();
+      const members = Array.isArray(data.members) ? data.members : [];
+      const inVc = members.filter(m => Boolean(m.channel_id)).length;
+      const onlineCount = typeof data.presence_count === 'number' ? data.presence_count : members.length;
+
+      if (data.name) guildTitleEl.textContent = data.name;
+      guildSubtitleEl.textContent = `${onlineCount} online • ${inVc} in voice • ${data.channels?.length || 0} channels`;
+      if (data.instant_invite) inviteLink.href = data.instant_invite;
+
+      card.querySelector('[data-role="state"]').textContent = 'LIVE';
+      card.querySelector('[data-role="rtt"]').textContent = `${rtt}ms`;
+      card.querySelector('[data-role="online"]').textContent = String(onlineCount);
+      card.querySelector('[data-role="vc"]').textContent = String(inVc);
+      card.querySelector('[data-role="info"]').textContent = members.length ? `Synced ${members.length} visible members` : 'Widget active (no visible members)';
+      return true;
+    } catch (err) {
+      const rtt = Math.round(performance.now() - t0);
+      card.querySelector('[data-role="state"]').textContent = 'OFFLINE';
+      card.querySelector('[data-role="rtt"]').textContent = err?.name === 'AbortError' ? 'TIMEOUT' : `${rtt}ms`;
+      card.querySelector('[data-role="info"]').textContent = 'Could not reach Discord widget endpoint';
+      return false;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function fetchBridge(card) {
+    const url = card.dataset.url;
+    const t0 = performance.now();
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 4500);
     try {
       const res = await fetch(url, { cache: 'no-store', signal: ctrl.signal });
       const rtt = Math.round(performance.now() - t0);
-      let info = 'OK';
-      if (res.headers.get('content-type')?.includes('application/json')) {
+      let info = `HTTP ${res.status}`;
+      if (res.ok && res.headers.get('content-type')?.includes('application/json')) {
         const j = await res.json().catch(() => null);
-        if (j?.ok) info = `guilds:${j.guilds} members:${j.members} vc:${j.voice}`;
+        if (j?.ok) {
+          info = `guilds:${j.guilds} members:${j.members} vc:${j.voice}`;
+          if (typeof j.uptimeSec === 'number') bridgeOnlineSince = Date.now() - j.uptimeSec * 1000;
+        }
       }
-      return { up: true, rtt, info };
-    } catch {
-      try {
-        await fetch(url, { mode: 'no-cors', cache: 'no-store', signal: ctrl.signal });
-        return { up: true, rtt: Math.round(performance.now() - t0), info: 'Reachable' };
-      } catch (e) {
-        return { up: false, rtt: e?.name === 'AbortError' ? null : Math.round(performance.now() - t0), info: 'Unreachable' };
-      }
-    } finally { clearTimeout(id); }
+      if (!bridgeOnlineSince) bridgeOnlineSince = Date.now();
+      card.querySelector('[data-role="state"]').textContent = res.ok ? 'ONLINE' : `HTTP ${res.status}`;
+      card.querySelector('[data-role="rtt"]').textContent = `${rtt}ms`;
+      card.querySelector('[data-role="info"]').textContent = info;
+      return res.ok;
+    } catch (err) {
+      const rtt = Math.round(performance.now() - t0);
+      card.querySelector('[data-role="state"]').textContent = 'OFFLINE';
+      card.querySelector('[data-role="rtt"]').textContent = err?.name === 'AbortError' ? 'TIMEOUT' : `${rtt}ms`;
+      card.querySelector('[data-role="info"]').textContent = 'Bridge endpoint unreachable';
+      return false;
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   async function syncAll() {
-    const cards = [...document.querySelectorAll('.node-card')];
-    let anyUp = false;
-    for (const c of cards) {
-      const url = c.dataset.url;
-      c.querySelector('[data-role="state"]').textContent = 'PING';
-      const r = await pingBot(url);
-      if (r.up) anyUp = true;
-      c.querySelector('[data-role="state"]').textContent = r.up ? 'ONLINE' : 'OFFLINE';
-      c.querySelector('[data-role="rtt"]').textContent = r.rtt != null ? `${r.rtt}ms` : '—';
-      c.querySelector('[data-role="info"]').textContent = r.info;
-    }
-    bridgeStateEl.textContent = anyUp ? 'CONNECTED' : 'STANDBY';
-    fetch(`${SITE_URL}?sync=${Date.now()}`, { mode: 'no-cors', cache: 'no-store' }).catch(() => {});
+    bridgeStateEl.textContent = 'SYNCING';
+    const wCard = document.querySelector('[data-kind="widget"]');
+    const bCard = document.querySelector('[data-kind="bridge"]');
+    const [wOk, bOk] = await Promise.all([
+      wCard ? fetchWidget(wCard) : Promise.resolve(false),
+      bCard ? fetchBridge(bCard) : Promise.resolve(false),
+    ]);
+    bridgeStateEl.textContent = wOk || bOk ? 'LIVE' : 'OFFLINE';
   }
 
   let runId = 0;
@@ -141,7 +175,7 @@
     welcomeBtn.disabled = false;
     scanline.classList.remove('sweep'); void scanline.offsetWidth; scanline.classList.add('sweep');
     moveCursor(rect.left + rect.width / 2, rect.top + rect.height / 2, 'Welcome');
-    await wait(320);
+    await wait(300);
     if (id !== runId) return;
     cursorEl.style.opacity = '0';
   }
@@ -156,12 +190,12 @@
     siteEl.setAttribute('aria-hidden', 'false');
 
     for (const el of document.querySelectorAll('.build-target')) {
-      await wait(120);
+      await wait(110);
       el.classList.add('constructed');
       const b = el.getBoundingClientRect();
       moveCursor(Math.min(window.innerWidth - 40, b.left + 40), Math.min(window.innerHeight - 40, b.top + 16), el.dataset.build);
     }
-    await wait(280);
+    await wait(240);
     cursorEl.style.opacity = '0';
     syncAll();
   }
@@ -169,16 +203,15 @@
   welcomeBtn.addEventListener('click', enter);
   replayBtn.addEventListener('click', runBuild);
   syncBtn.addEventListener('click', syncAll);
-  copyDiscordBtn.addEventListener('click', () => copy(COPY_VALUE));
+  copyIdBtn.addEventListener('click', () => copy(GUILD_ID));
   document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => copy(b.dataset.copy)));
 
   setInterval(() => {
-    siteUptimeEl.textContent = fmt(Date.now() - startMs);
-    document.querySelectorAll('.node-card').forEach(c => {
-      const m = nodeMeta[c.dataset.url];
-      if (m) c.querySelector('[data-role="up"]').textContent = fmt(Date.now() - m.since);
-    });
+    siteUptimeEl.textContent = fmtDuration(Date.now() - pageLoadedAt);
+    const upEl = document.querySelector('[data-kind="bridge"] [data-role="up"]');
+    if (upEl) upEl.textContent = bridgeOnlineSince ? fmtDuration(Date.now() - bridgeOnlineSince) : '00d 00h 00m 00s';
   }, 1000);
+
   setInterval(syncAll, 30000);
   runBuild();
 })();

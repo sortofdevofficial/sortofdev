@@ -36,7 +36,7 @@
         <a class="site-url" href="https://sortofdev.vercel.app/" target="_blank" rel="noopener noreferrer">sortofdev.vercel.app</a>
       </div>
       <div class="top-actions">
-        <button class="mono-btn" id="syncBtn" type="button">Sync Bot</button>
+        <button class="mono-btn" id="syncBtn" type="button">Sync Live</button>
         <button class="mono-btn" id="replayBtn" type="button">Replay</button>
       </div>
     </header>
@@ -45,17 +45,31 @@
       <div class="status-pill">
         <img class="ui-icon sm" src="./favicon.png" alt="" />
         <span class="pulse-dot"></span>
-        <span id="bridgeState">LINKING</span>
+        <span id="bridgeState">SYNCING</span>
         <span class="sep">/</span>
         <span id="siteUptime">00d 00h 00m 00s</span>
       </div>
-      <h1 class="title">sortofdev</h1>
-      <p class="subtitle">Direct bot status, voice telemetry, and server tools.</p>
+      <h1 class="title" id="guildTitle">sortofdev</h1>
+      <p class="subtitle" id="guildSubtitle">Live guild telemetry from Discord widget and bot bridge.</p>
     </section>
 
     <section class="telemetry build-target" data-build="telemetry">
       <div class="node-grid">
-        <article class="node-card" data-url="https://dbot.wisp.uno">
+        <article class="node-card" data-kind="widget" data-url="https://discord.com/api/guilds/1503297362246897694/widget.json">
+          <div class="node-top">
+            <span class="node-endpoint">discord.com/.../1503297362246897694/widget.json</span>
+            <span class="node-state" data-role="state">WAIT</span>
+          </div>
+          <div class="node-metrics">
+            <span>RTT: <strong data-role="rtt">—</strong></span>
+            <span>ONLINE: <strong data-role="online">—</strong></span>
+            <span>VC: <strong data-role="vc">—</strong></span>
+          </div>
+          <div class="node-info" data-role="info">Idle</div>
+          <button class="copy-chip" type="button" data-copy="https://discord.com/api/guilds/1503297362246897694/widget.json">Copy Widget URL</button>
+        </article>
+
+        <article class="node-card" data-kind="bridge" data-url="https://dbot.wisp.uno">
           <div class="node-top">
             <span class="node-endpoint">dbot.wisp.uno</span>
             <span class="node-state" data-role="state">WAIT</span>
@@ -65,20 +79,7 @@
             <span>UP: <strong data-role="up">00d 00h 00m 00s</strong></span>
           </div>
           <div class="node-info" data-role="info">Idle</div>
-          <button class="copy-chip" type="button" data-copy="dbot.wisp.uno">Copy Host</button>
-        </article>
-
-        <article class="node-card" data-url="http://78.154.103.9:16354">
-          <div class="node-top">
-            <span class="node-endpoint">78.154.103.9:16354</span>
-            <span class="node-state" data-role="state">WAIT</span>
-          </div>
-          <div class="node-metrics">
-            <span>RTT: <strong data-role="rtt">—</strong></span>
-            <span>UP: <strong data-role="up">00d 00h 00m 00s</strong></span>
-          </div>
-          <div class="node-info" data-role="info">Idle</div>
-          <button class="copy-chip" type="button" data-copy="78.154.103.9:16354">Copy IP:Port</button>
+          <button class="copy-chip" type="button" data-copy="https://dbot.wisp.uno">Copy Host</button>
         </article>
       </div>
     </section>
@@ -86,11 +87,11 @@
     <footer class="dock build-target" data-build="dock">
       <div class="dock-left">
         <img class="ui-icon sm" src="./favicon.png" alt="" />
-        <span>sortofdev</span>
+        <span>1503297362246897694</span>
       </div>
       <div class="dock-actions">
-        <a class="mono-btn" href="https://sortofdev.vercel.app/" target="_blank" rel="noopener noreferrer">Website</a>
-        <button class="mono-btn" id="copyDiscordBtn" type="button">Copy ID / Tag</button>
+        <a class="mono-btn" id="inviteLink" href="https://sortofdev.vercel.app/" target="_blank" rel="noopener noreferrer">Website</a>
+        <button class="mono-btn" id="copyIdBtn" type="button">Copy Guild ID</button>
       </div>
     </footer>
   </main>
