@@ -162,20 +162,25 @@
   }
 
   async function fetchBridge() {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 4500);
-    try {
-      const res = await fetch(BRIDGE_URL, { cache: 'no-store', signal: ctrl.signal });
-      if (!res.ok) return null;
-      const j = await res.json().catch(() => null);
-      if (!j?.ok) return null;
-      if (typeof j.uptimeSec === 'number') bridgeOnlineSince = Date.now() - j.uptimeSec * 1000;
-      return j;
-    } catch {
-      return null;
-    } finally {
-      clearTimeout(timer);
+    const endpoints = [BRIDGE_URL, `${BRIDGE_URL}/telemetry`];
+    for (const url of endpoints) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 5000);
+      try {
+        const res = await fetch(url, { cache: 'no-store', signal: ctrl.signal });
+        if (!res.ok) continue;
+        const j = await res.json().catch(() => null);
+        if (j?.ok) {
+          if (typeof j.uptimeSec === 'number') bridgeOnlineSince = Date.now() - j.uptimeSec * 1000;
+          return j;
+        }
+      } catch {
+        // try next endpoint
+      } finally {
+        clearTimeout(timer);
+      }
     }
+    return null;
   }
 
   async function syncAll() {
@@ -211,10 +216,10 @@
     if (data) {
       widgetMetaLine.textContent = `${data.botUsername ? `Bot: ${data.botUsername} • ` : ''}Updated ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
       guildSubtitleEl.textContent = `${membersVal} members • ${vcVal} in voice • ${gwCount} active giveaways`;
-      bridgeStateEl.textContent = 'LIVE';
+      bridgeStateEl.textContent = data.online === false ? 'BOT IDLE' : 'LIVE';
       dockStatusText.textContent = 'Connected to live bot telemetry';
     } else {
-      widgetMetaLine.textContent = 'Telemetry currently offline';
+      widgetMetaLine.textContent = 'Check that telemetry.js is running and https://dbot.wisp.uno returns JSON';
       guildSubtitleEl.textContent = 'Waiting for live bot telemetry...';
       bridgeStateEl.textContent = 'OFFLINE';
       dockStatusText.textContent = 'Waiting for telemetry connection';
