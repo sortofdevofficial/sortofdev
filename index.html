@@ -408,6 +408,37 @@
       transform: translateY(0) scale(1);
       opacity: 1;
     }
+
+    /* Monochrome Brand Mark & Node Endpoint Pill Styling */
+    .brand-mark-img {
+      object-fit: cover;
+      filter: grayscale(100%) contrast(1.12);
+      transition: transform 0.3s var(--ease-spring), filter 0.3s ease;
+    }
+
+    .bento-card:hover .brand-mark-img,
+    #el-dock:hover .brand-mark-img {
+      transform: scale(1.06);
+      filter: grayscale(100%) contrast(1.22);
+    }
+
+    .node-copy-chip {
+      transition:
+        background-color 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.2s var(--ease-spring);
+    }
+
+    .node-copy-chip:hover {
+      background-color: #ffffff;
+      color: #050505;
+      border-color: #ffffff;
+    }
+
+    .node-copy-chip:active {
+      transform: scale(0.95);
+    }
   </style>
 </head>
 <body class="bg-grid flex flex-col justify-between">
@@ -419,7 +450,12 @@
         <path d="M5.5 3.21V20.8c0 .45.54.67.85.35l4.86-4.86a.5.5 0 0 1 .35-.15h6.87c.45 0 .67-.53.35-.85L6.35 2.86a.5.5 0 0 0-.85.35Z" stroke="#050505" stroke-width="1.6" />
       </svg>
       <div id="cursor-pill" class="ml-1.5 mt-4 flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white text-black border border-white shadow-2xl">
-        <span class="w-1.5 h-1.5 rounded-full bg-black"></span>
+        <img
+          src="./favicon.png"
+          alt="sortofdev"
+          class="w-3.5 h-3.5 rounded-full object-cover border border-black/20"
+          onerror="this.style.display='none'"
+        />
         <span class="font-mono text-[11px] font-semibold tracking-tight">sortofdev</span>
       </div>
     </div>
@@ -428,6 +464,7 @@
   <!-- Minimal Top Bar -->
   <header class="w-full max-w-6xl mx-auto px-4 sm:px-8 lg:px-10 pt-5 sm:pt-7 flex items-center justify-between gap-4">
     <div class="flex items-center gap-2 font-mono t-meta text-zinc-400">
+      <img src="./favicon.png" alt="sortofdev icon" class="w-4 h-4 rounded-sm object-cover border border-white/20 shrink-0" />
       <span id="telemetry-dot" class="w-1.5 h-1.5 rounded-full bg-zinc-500 transition-all duration-300"></span>
       <span id="telemetry-text">canvas ready</span>
     </div>
@@ -448,7 +485,7 @@
   <main class="w-full max-w-6xl mx-auto px-4 sm:px-8 lg:px-10 py-6 sm:py-10 flex-1 flex flex-col items-center justify-center">
 
     <!-- STAGE 2: Identity Header & Live Status Pill -->
-    <section class="w-full flex flex-col items-center text-center mb-7 sm:mb-10">
+    <section class="w-full flex flex-col items-center text-center mb-6 sm:mb-8">
       <div id="wrap-badge" class="blueprint-box rounded-full mb-4 sm:mb-5">
         <div id="wire-badge" class="wireframe-layer">
           <span class="bracket bracket-tl"></span>
@@ -457,13 +494,14 @@
           <span class="bracket bracket-br"></span>
           <span class="dim-tag">AUTO × 32PX</span>
         </div>
-        <div id="el-badge" class="build-surface inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0b0b0d] border border-white/15">
+        <div id="el-badge" class="build-surface inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#111111] border border-white/15">
+          <img src="./favicon.png" alt="sortofdev icon" class="w-4 h-4 rounded-full object-cover border border-white/25 shrink-0" />
           <span class="relative flex h-2 w-2">
             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-60"></span>
             <span class="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
           </span>
           <span class="font-mono t-meta font-medium text-white">sortofdev</span>
-          <span class="font-mono t-meta text-zinc-500">— online</span>
+          <span id="header-conn-label" class="font-mono t-meta text-zinc-400">— probing</span>
         </div>
       </div>
 
@@ -487,7 +525,7 @@
     </section>
 
     <!-- STAGE 1: Centerpiece Welcome Button -->
-    <section class="mb-8 sm:mb-12 flex justify-center w-full">
+    <section class="mb-6 sm:mb-8 flex justify-center w-full">
       <div id="wrap-welcome" class="blueprint-box rounded-2xl w-[clamp(184px,22vw,256px)] h-[clamp(48px,5.6vw,62px)]">
         <div id="wire-welcome" class="wireframe-layer">
           <span class="bracket bracket-tl"></span>
@@ -510,6 +548,72 @@
       </div>
     </section>
 
+    <!-- STAGE 2B: Live Bot Connection & Uptime Telemetry Card -->
+    <section class="w-full max-w-4xl mb-6 sm:mb-8">
+      <div id="wrap-telemetry" class="blueprint-box rounded-2xl">
+        <div id="wire-telemetry" class="wireframe-layer">
+          <span class="bracket bracket-tl"></span>
+          <span class="bracket bracket-tr"></span>
+          <span class="bracket bracket-bl"></span>
+          <span class="bracket bracket-br"></span>
+          <span class="dim-tag">LIVE × MONITOR</span>
+        </div>
+
+        <div
+          id="el-telemetry"
+          class="build-surface rounded-2xl bg-[#111111]/95 border border-white/15 p-4 sm:p-5 flex flex-col gap-3.5"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <img src="./favicon.png" alt="sortofdev icon" class="w-6 h-6 rounded-lg object-cover border border-white/20 shrink-0" />
+              <div>
+                <div class="flex items-center gap-2">
+                  <span id="bot-status-dot" class="w-2 h-2 rounded-full bg-zinc-400"></span>
+                  <span id="bot-status-badge" class="font-mono t-meta font-semibold uppercase text-white">PROBING</span>
+                </div>
+                <p id="bot-status-detail" class="font-mono t-meta text-zinc-400 mt-0.5">
+                  Checking browser reachability &amp; response timing
+                </p>
+              </div>
+            </div>
+
+            <button
+              id="check-now-btn"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#181818] hover:bg-white text-zinc-200 hover:text-black border border-white/15 hover:border-white font-mono t-meta font-medium transition-all active:scale-95 cursor-pointer"
+            >
+              <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 10a6 6 0 0 1 10.24-4.24M16 10a6 6 0 0 1-10.24 4.24M14.5 3v3h-3M5.5 17v-3h3" />
+              </svg>
+              <span>Check Now</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-3 border-t border-white/10 font-mono">
+            <div class="rounded-xl bg-[#09090b] border border-white/10 px-3.5 py-2.5">
+              <div class="t-meta text-zinc-500 uppercase">Connection State</div>
+              <div id="metric-state" class="t-card-body font-semibold text-white mt-0.5">PROBING</div>
+            </div>
+
+            <div class="rounded-xl bg-[#09090b] border border-white/10 px-3.5 py-2.5">
+              <div class="t-meta text-zinc-500 uppercase">Probe Latency</div>
+              <div id="metric-latency" class="t-card-body font-semibold text-white mt-0.5">-- ms</div>
+            </div>
+
+            <div class="rounded-xl bg-[#09090b] border border-white/10 px-3.5 py-2.5">
+              <div class="t-meta text-zinc-500 uppercase">Live Uptime</div>
+              <div id="metric-uptime" class="t-card-body font-semibold text-white mt-0.5 tabular-nums">00d 00h 00m 00s</div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 font-mono t-meta text-zinc-500">
+            <span id="metric-target-summary">Endpoints monitored: 2 targets</span>
+            <span id="metric-last-checked">Last check: pending</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- STAGE 3: 3 Sleek Minimal B&W Bento Project Cards -->
     <section class="w-full grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 lg:gap-6">
       <!-- Card 1 -->
@@ -523,12 +627,15 @@
         </div>
         <article
           id="el-card-1"
-          class="build-surface bento-card h-full rounded-2xl bg-[#09090b]/95 border border-white/15 p-5 sm:p-6 flex flex-col justify-between"
+          class="build-surface bento-card h-full rounded-2xl bg-[#111111]/95 border border-white/15 p-5 sm:p-6 flex flex-col justify-between"
         >
           <div>
             <div class="flex items-center justify-between mb-4">
-              <span class="card-index font-mono t-meta text-zinc-500">01</span>
-              <span class="px-2.5 py-0.5 rounded-md bg-black border border-white/15 font-mono t-meta text-zinc-300">
+              <div class="flex items-center gap-2">
+                <img src="./favicon.png" alt="sortofdev icon" class="w-4 h-4 rounded-sm object-cover border border-white/20 shrink-0" />
+                <span class="card-index font-mono t-meta text-zinc-400">01</span>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-md bg-[#181818] border border-white/15 font-mono t-meta text-zinc-300">
                 discord.js v14
               </span>
             </div>
@@ -560,12 +667,15 @@
         </div>
         <article
           id="el-card-2"
-          class="build-surface bento-card h-full rounded-2xl bg-[#09090b]/95 border border-white/15 p-5 sm:p-6 flex flex-col justify-between"
+          class="build-surface bento-card h-full rounded-2xl bg-[#111111]/95 border border-white/15 p-5 sm:p-6 flex flex-col justify-between"
         >
           <div>
             <div class="flex items-center justify-between mb-4">
-              <span class="card-index font-mono t-meta text-zinc-500">02</span>
-              <span class="px-2.5 py-0.5 rounded-md bg-black border border-white/15 font-mono t-meta text-zinc-300">
+              <div class="flex items-center gap-2">
+                <img src="./favicon.png" alt="sortofdev icon" class="w-4 h-4 rounded-sm object-cover border border-white/20 shrink-0" />
+                <span class="card-index font-mono t-meta text-zinc-400">02</span>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-md bg-[#181818] border border-white/15 font-mono t-meta text-zinc-300">
                 Interactions
               </span>
             </div>
@@ -597,28 +707,31 @@
         </div>
         <article
           id="el-card-3"
-          class="build-surface bento-card h-full rounded-2xl bg-[#09090b]/95 border border-white/15 p-5 sm:p-6 flex flex-col justify-between"
+          class="build-surface bento-card h-full rounded-2xl bg-[#111111]/95 border border-white/15 p-5 sm:p-6 flex flex-col justify-between"
         >
           <div>
             <div class="flex items-center justify-between mb-4">
-              <span class="card-index font-mono t-meta text-zinc-500">03</span>
-              <span class="px-2.5 py-0.5 rounded-md bg-black border border-white/15 font-mono t-meta text-zinc-300">
-                Webhooks
+              <div class="flex items-center gap-2">
+                <img src="./favicon.png" alt="sortofdev icon" class="w-4 h-4 rounded-sm object-cover border border-white/20 shrink-0" />
+                <span class="card-index font-mono t-meta text-zinc-400">03</span>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-md bg-[#181818] border border-white/15 font-mono t-meta text-zinc-300">
+                Telemetry
               </span>
             </div>
             <h2 class="t-card-title font-medium text-white">
-              Live Webhook Bridge
+              Live Status Bridge
             </h2>
             <p class="mt-2 t-card-body text-zinc-400 leading-relaxed">
-              Secure environment-driven Discord integrations.
+              Real-time reachability probes, round-trip latency &amp; continuous uptime tracking.
             </p>
           </div>
           <div class="mt-5 pt-3.5 border-t border-white/10 flex flex-wrap items-center gap-2 font-mono t-meta text-zinc-500">
-            <span>REST API</span>
+            <span>Health JSON</span>
             <span>/</span>
-            <span>ENV Secrets</span>
+            <span>Latency ms</span>
             <span>/</span>
-            <span>Pipelines</span>
+            <span>Uptime</span>
           </div>
         </article>
       </div>
@@ -635,7 +748,8 @@
         <span class="bracket bracket-br"></span>
         <span class="dim-tag">DOCK × LINK</span>
       </div>
-      <div id="el-dock" class="build-surface flex items-center gap-1.5 p-1 rounded-full bg-[#0b0b0d] border border-white/15 hover:border-white/30 transition-colors shadow-2xl">
+      <div id="el-dock" class="build-surface flex items-center gap-2 px-2 py-1 rounded-full bg-[#111111] border border-white/15 hover:border-white/30 transition-colors shadow-2xl">
+        <img src="./favicon.png" alt="sortofdev icon" class="w-5 h-5 rounded-full object-cover border border-white/20 ml-1 shrink-0" />
         <button
           id="copy-discord-btn"
           type="button"
@@ -678,7 +792,7 @@
         if (
           e.key === 'F12' ||
           (isMacOrCtrl && e.shiftKey && (key === 'i' || key === 'j' || key === 'c')) ||
-          (isMacOrCtrl && key === 'u')
+          (isMacOrCtrl && (key === 'u' || key === 's'))
         ) {
           e.preventDefault();
           e.stopPropagation();
@@ -699,6 +813,261 @@
         } catch (_) {}
       }, 2200);
     })();
+
+    // =========================================================================
+    // 1B. REAL BOT CONNECTION & LIVE UPTIME MONITOR
+    // =========================================================================
+    const BOT_MONITOR_CONFIG = {
+      targets: [
+        { label: 'primary-host', url: 'https://dbot.wisp.uno', statusPaths: ['/status', '/health'] },
+        { label: 'secondary-host', url: 'http://dbot.wisp.uno', statusPaths: ['/status', '/health'] },
+        { label: 'direct-node', url: 'http://78.154.103.9:16354', statusPaths: ['/status', '/health'] }
+      ],
+      timeoutMs: 3200,
+      pollIntervalMs: 15000
+    };
+
+    const botStatusDot = document.getElementById('bot-status-dot');
+    const botStatusBadge = document.getElementById('bot-status-badge');
+    const botStatusDetail = document.getElementById('bot-status-detail');
+    const headerConnLabel = document.getElementById('header-conn-label');
+    const metricState = document.getElementById('metric-state');
+    const metricLatency = document.getElementById('metric-latency');
+    const metricUptime = document.getElementById('metric-uptime');
+    const metricTargetSummary = document.getElementById('metric-target-summary');
+    const metricLastChecked = document.getElementById('metric-last-checked');
+    const checkNowBtn = document.getElementById('check-now-btn');
+
+    let uptimeAnchorMs = null;
+    let reportedBaseUptimeSec = null;
+    let reportedAtMs = null;
+    let isCurrentlyOnline = false;
+
+    function formatUptime(totalSeconds) {
+      const safeSec = Math.max(0, Math.floor(totalSeconds));
+      const days = Math.floor(safeSec / 86400);
+      const hours = Math.floor((safeSec % 86400) / 3600);
+      const minutes = Math.floor((safeSec % 3600) / 60);
+      const seconds = safeSec % 60;
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${pad(days)}d ${pad(hours)}h ${pad(minutes)}m ${pad(seconds)}s`;
+    }
+
+    function tickUptimeDisplay() {
+      if (!isCurrentlyOnline) {
+        metricUptime.textContent = '00d 00h 00m 00s';
+        return;
+      }
+
+      if (typeof reportedBaseUptimeSec === 'number' && typeof reportedAtMs === 'number') {
+        const elapsedSinceReport = Math.max(0, (Date.now() - reportedAtMs) / 1000);
+        metricUptime.textContent = formatUptime(reportedBaseUptimeSec + elapsedSinceReport);
+        return;
+      }
+
+      if (typeof uptimeAnchorMs === 'number') {
+        metricUptime.textContent = formatUptime((Date.now() - uptimeAnchorMs) / 1000);
+        return;
+      }
+
+      metricUptime.textContent = '00d 00h 00m 00s';
+    }
+
+    function extractUptimeFromPayload(data) {
+      if (!data || typeof data !== 'object') return null;
+      if (typeof data.uptimeSeconds === 'number' && Number.isFinite(data.uptimeSeconds)) {
+        return data.uptimeSeconds;
+      }
+      if (typeof data.uptime === 'number' && Number.isFinite(data.uptime)) {
+        return data.uptime > 1e7 ? data.uptime / 1000 : data.uptime;
+      }
+      if (data.startedAt) {
+        const parsed = Date.parse(data.startedAt);
+        if (!Number.isNaN(parsed)) {
+          return Math.max(0, (Date.now() - parsed) / 1000);
+        }
+      }
+      return null;
+    }
+
+    async function tryFetchJsonHealth(baseUrl, paths) {
+      const cleanBase = baseUrl.replace(/\/+$/, '');
+      for (const p of paths) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), BOT_MONITOR_CONFIG.timeoutMs);
+        const start = performance.now();
+        try {
+          const res = await fetch(`${cleanBase}${p}`, {
+            method: 'GET',
+            mode: 'cors',
+            cache: 'no-store',
+            signal: controller.signal
+          });
+          clearTimeout(timer);
+          const latencyMs = Math.round(performance.now() - start);
+          if (res.ok) {
+            let json = null;
+            try {
+              json = await res.json();
+            } catch (_) {
+              json = null;
+            }
+            const explicitOffline = json && (json.online === false || json.status === 'offline');
+            return {
+              kind: explicitOffline ? 'OFFLINE' : 'ONLINE',
+              latencyMs,
+              uptimeSec: extractUptimeFromPayload(json),
+              source: `${p} (HTTP ${res.status})`
+            };
+          }
+          return {
+            kind: 'HTTP_ERR',
+            latencyMs,
+            uptimeSec: null,
+            source: `${p} (HTTP ${res.status})`
+          };
+        } catch (err) {
+          clearTimeout(timer);
+          if (err && err.name === 'AbortError') {
+            return { kind: 'TIMEOUT', latencyMs: BOT_MONITOR_CONFIG.timeoutMs, uptimeSec: null, source: p };
+          }
+        }
+      }
+      return null;
+    }
+
+    async function probeSingleTarget(target) {
+      const jsonResult = await tryFetchJsonHealth(target.url, target.statusPaths);
+      if (jsonResult) {
+        return {
+          label: target.label,
+          kind: jsonResult.kind,
+          latencyMs: jsonResult.latencyMs,
+          uptimeSec: jsonResult.uptimeSec,
+          detail: jsonResult.source
+        };
+      }
+
+      const mixedContentBlocked =
+        window.location.protocol === 'https:' && target.url.startsWith('http://');
+
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), BOT_MONITOR_CONFIG.timeoutMs);
+      const start = performance.now();
+
+      try {
+        await fetch(target.url, {
+          method: 'GET',
+          mode: 'no-cors',
+          cache: 'no-store',
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+        const latencyMs = Math.round(performance.now() - start);
+        return {
+          label: target.label,
+          kind: 'REACHABLE',
+          latencyMs,
+          uptimeSec: null,
+          detail: 'opaque response'
+        };
+      } catch (err) {
+        clearTimeout(timer);
+        const latencyMs = Math.round(performance.now() - start);
+        if (err && err.name === 'AbortError') {
+          return {
+            label: target.label,
+            kind: 'TIMEOUT',
+            latencyMs,
+            uptimeSec: null,
+            detail: `timeout > ${BOT_MONITOR_CONFIG.timeoutMs}ms`
+          };
+        }
+        return {
+          label: target.label,
+          kind: mixedContentBlocked ? 'MIXED_CONTENT' : 'UNREACHABLE',
+          latencyMs,
+          uptimeSec: null,
+          detail: mixedContentBlocked ? 'https -> http blocked' : 'network / cors / port block'
+        };
+      }
+    }
+
+    function applyMonitorSummary(results) {
+      const now = new Date();
+      metricLastChecked.textContent = `Last check: ${now.toLocaleTimeString([], { hour12: false })}`;
+      metricTargetSummary.textContent = `Probes: ${results.map((r) => `${r.label}[${r.kind}]`).join(' · ')}`;
+
+      const onlineHit = results.find((r) => r.kind === 'ONLINE');
+      const reachableHit = results.find((r) => r.kind === 'REACHABLE');
+      const anyLatency = results.find((r) => typeof r.latencyMs === 'number' && r.kind !== 'TIMEOUT');
+
+      if (onlineHit) {
+        isCurrentlyOnline = true;
+        if (typeof onlineHit.uptimeSec === 'number') {
+          reportedBaseUptimeSec = onlineHit.uptimeSec;
+          reportedAtMs = Date.now();
+          uptimeAnchorMs = null;
+        } else if (uptimeAnchorMs === null) {
+          uptimeAnchorMs = Date.now();
+        }
+        botStatusDot.className = 'w-2 h-2 rounded-full bg-white';
+        botStatusBadge.textContent = 'BOT ONLINE';
+        metricState.textContent = 'ONLINE (JSON)';
+        metricLatency.textContent = `${onlineHit.latencyMs} ms`;
+        botStatusDetail.textContent = `Verified via ${onlineHit.label} (${onlineHit.detail})`;
+        headerConnLabel.textContent = `— bot online (${onlineHit.latencyMs}ms)`;
+      } else if (reachableHit) {
+        isCurrentlyOnline = true;
+        reportedBaseUptimeSec = null;
+        reportedAtMs = null;
+        if (uptimeAnchorMs === null) {
+          uptimeAnchorMs = Date.now();
+        }
+        botStatusDot.className = 'w-2 h-2 rounded-full bg-white';
+        botStatusBadge.textContent = 'BOT ONLINE';
+        metricState.textContent = 'ONLINE (REACHABLE)';
+        metricLatency.textContent = `${reachableHit.latencyMs} ms`;
+        botStatusDetail.textContent = `Host responded on ${reachableHit.label} (${reachableHit.detail})`;
+        headerConnLabel.textContent = `— bot online (${reachableHit.latencyMs}ms)`;
+      } else {
+        const allTimedOut = results.every((r) => r.kind === 'TIMEOUT');
+        const mixedOnly = results.some((r) => r.kind === 'MIXED_CONTENT');
+        isCurrentlyOnline = false;
+        reportedBaseUptimeSec = null;
+        reportedAtMs = null;
+        uptimeAnchorMs = null;
+
+        botStatusDot.className = 'w-2 h-2 rounded-full bg-zinc-500';
+        botStatusBadge.textContent = allTimedOut ? 'BOT OFFLINE' : 'PROBE BLOCKED';
+        metricState.textContent = allTimedOut
+          ? 'OFFLINE / TIMEOUT'
+          : mixedOnly
+            ? 'CORS / MIXED-CONTENT'
+            : 'CORS / BLOCKED';
+        metricLatency.textContent = anyLatency ? `${anyLatency.latencyMs} ms` : 'timeout';
+        botStatusDetail.textContent = allTimedOut
+          ? 'No response within timeout window'
+          : 'Browser blocked raw port/CORS/mixed-content check';
+        headerConnLabel.textContent = `— ${allTimedOut ? 'bot offline' : 'probe blocked'}`;
+      }
+
+      tickUptimeDisplay();
+    }
+
+    async function runBotConnectionCheck() {
+      botStatusBadge.textContent = 'PROBING';
+      botStatusDot.className = 'w-2 h-2 rounded-full bg-zinc-400 animate-ping';
+      const results = await Promise.all(BOT_MONITOR_CONFIG.targets.map(probeSingleTarget));
+      applyMonitorSummary(results);
+    }
+
+    checkNowBtn.addEventListener('click', () => {
+      runBotConnectionCheck();
+    });
+
+    setInterval(tickUptimeDisplay, 1000);
+    setInterval(runBotConnectionCheck, BOT_MONITOR_CONFIG.pollIntervalMs);
 
     // =========================================================================
     // 2. CUSTOM BUILDER CURSOR & SEQUENTIAL INTERFACE ASSEMBLY
@@ -920,6 +1289,17 @@
       await typeText(heroTitle, 'sortofdev', 30, token);
       await typeText(heroTagline, 'Discord Systems & Web Automation', 15, token);
 
+      // STAGE 2B: Live Bot Connection & Uptime Card
+      const okTelemetry = await constructComponent(
+        'wrap-telemetry',
+        'wire-telemetry',
+        'el-telemetry',
+        'building: bot monitor',
+        token,
+        { moveMs: 300, traceMs: 250 }
+      );
+      if (!okTelemetry) return;
+
       // STAGE 3: Three Project Cards
       const cards = [
         { wrap: 'wrap-card-1', wire: 'wire-card-1', el: 'el-card-1', label: 'building: 01/03' },
@@ -1014,6 +1394,7 @@
     });
 
     window.addEventListener('load', () => {
+      runBotConnectionCheck();
       setTimeout(runFullBuildSequence, 200);
     });
   </script>
